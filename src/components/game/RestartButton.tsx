@@ -94,7 +94,7 @@ const RestartButton: React.FC = () => {
             </div>
           </div>
         </div>,
-        document.body
+        document.getElementById("root") ?? document.body
       )}
     </>
   );

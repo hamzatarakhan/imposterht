@@ -201,3 +201,30 @@ html:not(.dark) * {
 *::-webkit-scrollbar {
   display: none;
 }
+
+/* App shell: the page never scrolls or bounces; only #app-scroll does, so sticky top bars stay put like a native app.
+   On a laptop/desktop the app sits inside a phone frame. --app-h replaces 100vh/100dvh inside the app. */
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+body { -webkit-tap-highlight-color: transparent; }
+#root { --app-h: calc(100dvh - env(safe-area-inset-top)); --frame: 0px; height: calc(var(--app-h) + 2 * var(--frame) + env(safe-area-inset-top)); position: relative; overflow: hidden; padding-top: env(safe-area-inset-top); }
+#app-scroll { height: 100%; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+#root .min-h-screen, #root .min-h-\[100dvh\] { min-height: var(--app-h); }
+#root .h-\[100dvh\] { height: var(--app-h); }
+button, a, [role="button"] { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+
+@media (min-width: 768px) and (hover: hover) {
+  body {
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 50% 0%, hsl(var(--primary) / 0.14), transparent 60%), hsl(var(--background));
+  }
+  #root {
+    --app-h: min(844px, calc(100dvh - 64px)); --frame: 10px;
+    width: calc(390px + 2 * var(--frame));
+    border: var(--frame) solid #07050c; border-radius: 54px;
+    background: hsl(var(--background));
+    box-shadow: 0 0 0 1px hsl(var(--border)), 0 0 0 3px #07050c, 0 40px 90px -25px rgb(0 0 0 / 0.75);
+    transform: translateZ(0); /* fixed bars and popups stay inside the frame */
+  }
+  #app-scroll { scrollbar-width: none; }
+  #app-scroll::-webkit-scrollbar { display: none; }
+}

@@ -289,7 +289,7 @@ const FeedbackModal: React.FC<Props> = ({ open, roundsCompleted, onSubmitted }) 
     </div>
   );
 
-  return createPortal(content, document.body);
+  return createPortal(content, document.getElementById("root") ?? document.body);
 };
 
 export default FeedbackModal;
