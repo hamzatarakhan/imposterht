@@ -8,8 +8,8 @@ import {
   MafiaAction, MafiaRole, MIN_PLAYERS, NO_SHOT, STEP_INFO, isMafia, mafiaDecision, mafiaReducer, newGame, nightSteps, suggestRoles, voteResult,
 } from '@/lib/mafia';
 import QRCodeModal from '../QRCodeModal';
-import { DayInfo, EndView, NoShotButton, DEFAULT_LOOK, GroupField, RankingView, WinnerButtons, loadGroup, loadMe, recordResult, saveMe, saveRanking, useRanking, OutCard, PlayerGrid, RoleCard, RoleEditor, SheikhAnswer, Shell, VoiceBanner, VoiceCheck, useTap } from './ui';
-import { Lobbyist, Snapshot, unlockSpeech, useAutoNarrator } from './autoNarrator';
+import { DayInfo, EndView, NoShotButton, DEFAULT_LOOK, GroupField, RankingView, WinnerButtons, loadGroup, loadMe, recordResult, saveMe, saveRanking, useRanking, OutCard, PlayerGrid, RoleCard, RoleEditor, SheikhAnswer, Shell, useTap } from './ui';
+import { Lobbyist, Snapshot } from './autoNarrator';
 
 // ponytail: the room creator's phone holds the whole game and talks to players over a Supabase Realtime channel
 // (no tables). Roles travel in the broadcast, so a player poking at devtools could peek; move dealing to an
@@ -147,7 +147,6 @@ export const MafiaHost: React.FC<{ code: string; onQuit: () => void }> = ({ code
   const [showQR, setShowQR] = useState(false);
   const [myName, setMyName] = useState(snap.auto?.name ?? loadMe()?.name ?? savedPlayers[0]?.name ?? '');
   const [myAvatar, setMyAvatar] = useState(snap.auto?.avatar ?? loadMe()?.avatar ?? savedPlayers[0]?.avatar ?? '👤');
-  const [autoMode, setAutoMode] = useState(!!snap.auto);
   const snapRef = useRef(snap);
   snapRef.current = snap;
 
@@ -163,7 +162,6 @@ export const MafiaHost: React.FC<{ code: string; onQuit: () => void }> = ({ code
   }, [snap, connected]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const dispatch = (a: MafiaAction) => setSnap((sn) => withAction(sn, a));
-  const voice = useAutoNarrator(!!snap.auto && !!snap.game && !snap.cardsOnly, snap, dispatch);
 
   // a finished game goes into the ranking once; players get it with the room state
   const [group, setGroup] = useState(loadGroup);
@@ -199,21 +197,12 @@ export const MafiaHost: React.FC<{ code: string; onQuit: () => void }> = ({ code
   // The creator always plays. Cards-only: the app stops after the cards; auto: the phone narrates.
   if (g) {
     const ph = g.phase;
-    const controls = snap.cardsOnly
-      ? ph.t === 'end'
-        ? <button onClick={() => { tap(50); restart(); }} className="w-full btn-primary-game text-lg">🔄 العب مرة تانية</button>
-        : <WinnerButtons onPick={(win) => dispatch({ type: 'finish', win })} />
-      : ph.t === 'day'
-      ? <button onClick={() => { tap(50); dispatch({ type: 'toVote' }); }} className="w-full btn-primary-game text-lg">🗳️ خلّصنا نقاش، يلا نصوّت</button>
-      : ph.t === 'vote'
-        ? <button onClick={() => { tap(); dispatch({ type: 'voteOut', idx: voteResult(snap.votes) }); }} className="w-full btn-secondary-game">⏹️ خلّص التصويت هلأ</button>
-        : ph.t === 'end'
-          ? <button onClick={() => { tap(50); restart(); }} className="w-full btn-primary-game text-lg">🔄 العب مرة تانية</button>
-          : undefined;
+    const controls = ph.t === 'end'
+      ? <button onClick={() => { tap(50); restart(); }} className="w-full btn-primary-game text-lg">🔄 العب مرة تانية</button>
+      : <WinnerButtons onPick={(win) => dispatch({ type: 'finish', win })} />;
     return (
       <PlayerView snap={snap} myId={snap.auto?.id ?? me.id} connected={connected} onQuit={quit}
         act={(kind, idx) => { tap(); setSnap((sn) => applyAct(sn, { from: snap.auto?.id ?? me.id, kind, idx })); }}
-        banner={snap.cardsOnly ? undefined : <VoiceBanner line={voice.line} count={voice.count} />}
         footer={controls} />
     );
   }
@@ -226,9 +215,8 @@ export const MafiaHost: React.FC<{ code: string; onQuit: () => void }> = ({ code
   const canStart = n >= MIN_PLAYERS && !!hostPlayer;
   const deal = () => {
     tap(50);
-    if (autoMode) unlockSpeech();
     if (hostPlayer) saveMe(hostPlayer.name, hostPlayer.avatar);
-    setSnap((sn) => ({ ...sn, auto: hostPlayer, cardsOnly: !autoMode, game: { ...newGame(people, roleList), ...look }, seen: [], votes: {}, mafiaPicks: {} }));
+    setSnap((sn) => ({ ...sn, auto: hostPlayer, cardsOnly: true, game: { ...newGame(people, roleList), ...look }, seen: [], votes: {}, mafiaPicks: {} }));
   };
 
   return (
@@ -248,29 +236,14 @@ export const MafiaHost: React.FC<{ code: string; onQuit: () => void }> = ({ code
       <QRCodeModal isOpen={showQR} onClose={() => setShowQR(false)} url={link} />
 
       <div className="card-game space-y-3">
-        <h2 className="font-bold">🎙️ مين الراوي؟</h2>
-        <div className="grid grid-cols-2 gap-2">
-          {[{ v: false, icon: '🎙️', t: 'في راوي', d: 'الموبايل بيوزّع الكروت بس، وإنت بتلعب' }, { v: true, icon: '🤖', t: 'راوي آلي', d: 'الموبايل بيحكي، وإنت بتلعب' }].map((o) => (
-            <button key={o.t} onClick={() => { tap(); setAutoMode(o.v); setRoles(null); }}
-              className={`p-3 rounded-2xl text-center border-2 ${autoMode === o.v ? 'border-primary bg-primary/10' : 'border-transparent bg-secondary/60'}`}>
-              <span className="block text-2xl">{o.icon}</span>
-              <span className="block font-bold text-sm">{o.t}</span>
-              <span className="block text-[11px] text-muted-foreground">{o.d}</span>
-            </button>
-          ))}
-        </div>
+        <h2 className="font-bold">🙋 إنت كمان بتلعب</h2>
+        <p className="text-[11px] text-muted-foreground">الموبايل بيوزّع الكروت بس، وكل واحد بيشوف دوره وبسكّر</p>
         <div className="flex items-center gap-3">
               <button onClick={() => { tap(); setMyAvatar(AVATAR_OPTIONS[(AVATAR_OPTIONS.indexOf(myAvatar) + 1) % AVATAR_OPTIONS.length]); }}
                 className="w-11 h-11 rounded-full bg-primary/20 flex items-center justify-center text-2xl shrink-0" aria-label="غيّر الأفاتار">{myAvatar}</button>
               <input value={myName} onChange={(e) => setMyName(e.target.value.slice(0, 20))} placeholder="اسمك"
                 className="flex-1 text-sm font-bold py-2.5 px-3 rounded-xl bg-secondary border-2 border-transparent focus:border-primary focus:outline-none" />
             </div>
-        {autoMode && (
-          <>
-            <p className="text-xs text-muted-foreground leading-relaxed">🔊 علّي صوت الموبايل وحطّه بالنص. رح يحكي ويعدّ ٥، ٤، ٣، ٢، ١ قبل ما تفتّحوا أو تغمّضوا</p>
-            <VoiceCheck />
-          </>
-        )}
       </div>
 
       <div className="card-game">

@@ -86,8 +86,8 @@ const MafiaGame: React.FC = () => {
   return (
     <Shell onBack={() => { tap(); setScreen('hub'); }}>
       <Option icon="📱" title="جوال واحد" desc="الراوي ماسك الجوال وبيلفّ على الكل يشوفوا كروتهم" onClick={() => setMode({ t: 'local' })} />
-      <Option icon="🎙️" title="اعمل غرفة أونلاين" desc="إنت الراوي، وكل لاعب بيلعب من موبايله" onClick={() => setMode({ t: 'host', code: newRoomCode() })} />
-      <Option icon="🚪" title="ادخل غرفة" desc="معك كود من الراوي؟ ادخل فيه" onClick={() => setMode({ t: 'join', code: '' })} />
+      <Option icon="🎙️" title="اعمل غرفة أونلاين" desc="الموبايل بيوزّع الكروت، وكل واحد بيشوف دوره على موبايله" onClick={() => setMode({ t: 'host', code: newRoomCode() })} />
+      <Option icon="🚪" title="ادخل غرفة" desc="معك كود الغرفة؟ ادخل فيه" onClick={() => setMode({ t: 'join', code: '' })} />
     </Shell>
   );
 };
