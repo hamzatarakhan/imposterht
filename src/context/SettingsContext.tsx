@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useRef, ReactNode } from 'react';
+import { playSfx } from '@/lib/sfx';
 
 interface SettingsState {
   soundEnabled: boolean;
@@ -25,18 +26,6 @@ const defaultSettings: SettingsState = {
 
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
 
-// Sound frequencies for different events
-const soundFrequencies = {
-  click: { frequency: 600, duration: 50 },
-  reveal: { frequency: 800, duration: 150 },
-  win: { frequency: 523, duration: 200 }, // C5
-  lose: { frequency: 220, duration: 300 }, // A3
-  tick: { frequency: 440, duration: 30 }, // Short tick
-  alarm: { frequency: 880, duration: 400 }, // Alarm sound
-  intro: { frequency: 330, duration: 600 }, // E4 - mysterious intro
-  welcome: { frequency: 440, duration: 150 }, // A4 - welcome chime
-  ready: { frequency: 523, duration: 100 }, // C5 - ready sound
-};
 
 export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [settings, setSettings] = useState<SettingsState>(() => {
@@ -147,150 +136,7 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
         audioContext.resume();
       }
 
-      const oscillator = audioContext.createOscillator();
-      const gainNode = audioContext.createGain();
-
-      const { frequency, duration } = soundFrequencies[type];
-
-      oscillator.connect(gainNode);
-      gainNode.connect(audioContext.destination);
-
-      oscillator.frequency.value = frequency;
-      oscillator.type = 'sine';
-
-      gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
-      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration / 1000);
-
-      oscillator.start(audioContext.currentTime);
-      oscillator.stop(audioContext.currentTime + duration / 1000);
-
-      // For win sound, add a second note
-      if (type === 'win') {
-        const osc2 = audioContext.createOscillator();
-        const gain2 = audioContext.createGain();
-        osc2.connect(gain2);
-        gain2.connect(audioContext.destination);
-        osc2.frequency.value = 659; // E5
-        osc2.type = 'sine';
-        gain2.gain.setValueAtTime(0.3, audioContext.currentTime + 0.1);
-        gain2.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
-        osc2.start(audioContext.currentTime + 0.1);
-        osc2.stop(audioContext.currentTime + 0.3);
-
-        const osc3 = audioContext.createOscillator();
-        const gain3 = audioContext.createGain();
-        osc3.connect(gain3);
-        gain3.connect(audioContext.destination);
-        osc3.frequency.value = 784; // G5
-        osc3.type = 'sine';
-        gain3.gain.setValueAtTime(0.3, audioContext.currentTime + 0.2);
-        gain3.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
-        osc3.start(audioContext.currentTime + 0.2);
-        osc3.stop(audioContext.currentTime + 0.4);
-      }
-
-      // For alarm sound, make it more noticeable
-      if (type === 'alarm') {
-        const osc2 = audioContext.createOscillator();
-        const gain2 = audioContext.createGain();
-        osc2.connect(gain2);
-        gain2.connect(audioContext.destination);
-        osc2.frequency.value = 1200;
-        osc2.type = 'sine';
-        gain2.gain.setValueAtTime(0.2, audioContext.currentTime + 0.15);
-        gain2.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
-        osc2.start(audioContext.currentTime + 0.15);
-        osc2.stop(audioContext.currentTime + 0.4);
-      }
-
-      // For intro sound, create a mysterious ascending melody
-      if (type === 'intro') {
-        // Note 2 - E4 higher
-        const osc2 = audioContext.createOscillator();
-        const gain2 = audioContext.createGain();
-        osc2.connect(gain2);
-        gain2.connect(audioContext.destination);
-        osc2.frequency.value = 392; // G4
-        osc2.type = 'sine';
-        gain2.gain.setValueAtTime(0.25, audioContext.currentTime + 0.15);
-        gain2.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
-        osc2.start(audioContext.currentTime + 0.15);
-        osc2.stop(audioContext.currentTime + 0.5);
-
-        // Note 3 - B4
-        const osc3 = audioContext.createOscillator();
-        const gain3 = audioContext.createGain();
-        osc3.connect(gain3);
-        gain3.connect(audioContext.destination);
-        osc3.frequency.value = 494; // B4
-        osc3.type = 'sine';
-        gain3.gain.setValueAtTime(0.25, audioContext.currentTime + 0.3);
-        gain3.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.7);
-        osc3.start(audioContext.currentTime + 0.3);
-        osc3.stop(audioContext.currentTime + 0.7);
-
-        // Note 4 - E5 (mysterious end)
-        const osc4 = audioContext.createOscillator();
-        const gain4 = audioContext.createGain();
-        osc4.connect(gain4);
-        gain4.connect(audioContext.destination);
-        osc4.frequency.value = 659; // E5
-        osc4.type = 'sine';
-        gain4.gain.setValueAtTime(0.2, audioContext.currentTime + 0.5);
-        gain4.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 1.0);
-        osc4.start(audioContext.currentTime + 0.5);
-        osc4.stop(audioContext.currentTime + 1.0);
-      }
-
-      // For welcome sound - cheerful double chime
-      if (type === 'welcome') {
-        const osc2 = audioContext.createOscillator();
-        const gain2 = audioContext.createGain();
-        osc2.connect(gain2);
-        gain2.connect(audioContext.destination);
-        osc2.frequency.value = 659; // E5
-        osc2.type = 'sine';
-        gain2.gain.setValueAtTime(0.25, audioContext.currentTime + 0.1);
-        gain2.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
-        osc2.start(audioContext.currentTime + 0.1);
-        osc2.stop(audioContext.currentTime + 0.3);
-
-        const osc3 = audioContext.createOscillator();
-        const gain3 = audioContext.createGain();
-        osc3.connect(gain3);
-        gain3.connect(audioContext.destination);
-        osc3.frequency.value = 784; // G5
-        osc3.type = 'sine';
-        gain3.gain.setValueAtTime(0.2, audioContext.currentTime + 0.2);
-        gain3.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
-        osc3.start(audioContext.currentTime + 0.2);
-        osc3.stop(audioContext.currentTime + 0.4);
-      }
-
-      // For ready sound - ascending ready tone
-      if (type === 'ready') {
-        const osc2 = audioContext.createOscillator();
-        const gain2 = audioContext.createGain();
-        osc2.connect(gain2);
-        gain2.connect(audioContext.destination);
-        osc2.frequency.value = 659; // E5
-        osc2.type = 'sine';
-        gain2.gain.setValueAtTime(0.25, audioContext.currentTime + 0.08);
-        gain2.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
-        osc2.start(audioContext.currentTime + 0.08);
-        osc2.stop(audioContext.currentTime + 0.2);
-
-        const osc3 = audioContext.createOscillator();
-        const gain3 = audioContext.createGain();
-        osc3.connect(gain3);
-        gain3.connect(audioContext.destination);
-        osc3.frequency.value = 784; // G5
-        osc3.type = 'sine';
-        gain3.gain.setValueAtTime(0.2, audioContext.currentTime + 0.15);
-        gain3.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
-        osc3.start(audioContext.currentTime + 0.15);
-        osc3.stop(audioContext.currentTime + 0.3);
-      }
+      playSfx(audioContext, type);
     } catch (e) {
       console.error('Error playing sound:', e);
     }
