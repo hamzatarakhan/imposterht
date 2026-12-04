@@ -413,16 +413,16 @@ const HubScreen: React.FC = () => {
       {/* Main Content */}
       <div className="relative z-10 flex-1 flex flex-col items-center justify-center">
         {/* Logo */}
-        <div className="text-center mb-4">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-secondary/40 border border-border/40 backdrop-blur-sm mb-3">
+        <div className="text-center mb-4 short:mb-2">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-secondary/40 border border-border/40 backdrop-blur-sm mb-3 short:mb-0">
             <span className="text-2xl">🎮</span>
             <h1 className="text-xl font-black text-gradient">فعاليات</h1>
           </div>
-          <p className="text-xs text-muted-foreground">اختار اللعبة اللي ببالك ويلا نغيّر جو</p>
+          <p className="text-xs text-muted-foreground short:hidden">اختار اللعبة اللي ببالك ويلا نغيّر جو</p>
         </div>
 
         {/* Games: 2×2 so all four cards are equal */}
-        <div className="w-full max-w-sm grid grid-cols-2 auto-rows-fr gap-3 mb-4">
+        <div className="w-full max-w-sm grid grid-cols-2 auto-rows-fr gap-3 mb-4 short:mb-3">
           {games.map((game) => (
             <div
               key={game.id}
@@ -442,11 +442,11 @@ const HubScreen: React.FC = () => {
                     setScreen("home");
                   }
                 }}
-                className="flex-1 flex flex-col items-center gap-1.5 pt-5 pb-3 px-3 active:scale-95 transition-transform duration-200"
+                className="flex-1 flex flex-col items-center gap-1.5 pt-5 pb-3 short:pt-3 short:pb-2 px-3 active:scale-95 transition-transform duration-200"
               >
-                <span className="text-4xl mb-1">{game.icon}</span>
+                <span className="text-4xl mb-1 short:text-3xl short:mb-0">{game.icon}</span>
                 <span className="text-base font-black text-foreground">{game.name}</span>
-                <span className="text-[11px] text-muted-foreground text-center leading-snug">
+                <span className="text-[11px] text-muted-foreground text-center leading-snug short:hidden">
                   {game.description}
                 </span>
                 <span className="mt-auto pt-1.5 inline-flex items-center gap-1 text-[10px] font-bold text-muted-foreground/90">
@@ -460,7 +460,7 @@ const HubScreen: React.FC = () => {
                   vibrate(20);
                   setInfoGameId(game.id);
                 }}
-                className="mx-2.5 mb-2.5 py-2 rounded-xl bg-card/60 hover:bg-card/90 active:bg-card border border-border/40 text-[11px] font-bold text-foreground flex items-center justify-center gap-1 transition-colors"
+                className="mx-2.5 mb-2.5 py-2 short:py-1.5 short:mb-2 rounded-xl bg-card/60 hover:bg-card/90 active:bg-card border border-border/40 text-[11px] font-bold text-foreground flex items-center justify-center gap-1 transition-colors"
                 aria-label={`شرح لعبة ${game.name}`}
               >
                 <Info size={11} className={game.accent} />
@@ -592,7 +592,7 @@ const HubScreen: React.FC = () => {
               💬
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-[11px] text-muted-foreground leading-tight mb-0.5">
+              <p className="text-[11px] text-muted-foreground leading-tight mb-0.5 short:hidden">
                 لأي استفسار أو اقتراح أو شرح عن أي لعبة
               </p>
               <p className="text-[11px] text-foreground leading-tight">
@@ -638,7 +638,7 @@ const HubScreen: React.FC = () => {
       </div>
 
       {/* Footer */}
-      <div className="relative z-10 flex flex-col items-center pt-2 gap-2">
+      <div className="relative z-10 flex flex-col short:flex-row short:justify-center items-center pt-2 gap-2 short:gap-3">
         <p className="text-[11px] text-muted-foreground/80 tracking-wide">
           Powered by <span className="text-primary font-bold">Hamza Tarkhan</span>
         </p>

@@ -13,6 +13,8 @@ export default {
       },
     },
     extend: {
+      // short: phones where the browser bars leave little height (e.g. Safari on iPhone)
+      screens: { short: { raw: "(max-height: 760px)" } },
       fontFamily: {
         game: ['Tajawal', 'sans-serif'],
       },
