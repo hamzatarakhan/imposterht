@@ -22,7 +22,7 @@ function initialMode(): Mode {
     return { t: 'join', code: q.toUpperCase() };
   }
   try {
-    const saved = JSON.parse(sessionStorage.getItem(SESSION) || 'null') as Mode | null;
+    const saved = JSON.parse(localStorage.getItem(SESSION) || 'null') as Mode | null;
     if (saved && (saved.t === 'host' || saved.t === 'player')) return saved;
   } catch { /* ignore */ }
   return { t: 'menu' };
@@ -31,7 +31,7 @@ function initialMode(): Mode {
 /** True when the page should open straight into Mafia: a ?mafia= join link or an online game to resume. */
 export const shouldOpenMafia = () => {
   if (new URLSearchParams(window.location.search).has('mafia')) return true;
-  try { return !!sessionStorage.getItem(SESSION); } catch { return false; }
+  try { return !!localStorage.getItem(SESSION); } catch { return false; }
 };
 
 const MafiaGame: React.FC = () => {
@@ -44,7 +44,7 @@ const MafiaGame: React.FC = () => {
   const [code, setCode] = useState('');
 
   const setMode = (m: Mode) => {
-    try { if (m.t === 'host' || m.t === 'player') sessionStorage.setItem(SESSION, JSON.stringify(m)); else sessionStorage.removeItem(SESSION); } catch { /* ignore */ }
+    try { if (m.t === 'host' || m.t === 'player') localStorage.setItem(SESSION, JSON.stringify(m)); else localStorage.removeItem(SESSION); } catch { /* ignore */ }
     setModeRaw(m);
   };
   const toMenu = () => { tap(); setMode({ t: 'menu' }); };

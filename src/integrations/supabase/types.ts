@@ -277,8 +277,8 @@ export type Database = {
         Relationships: []
       }
       mafia_results: {
-        Row: { created_at: string; group_name: string; id: string; player_name: string; won: boolean }
-        Insert: { created_at?: string; group_name: string; id?: string; player_name: string; won: boolean }
+        Row: { created_at: string; group_name: string; id: string; player_name: string; won: boolean; winner: string | null }
+        Insert: { created_at?: string; group_name: string; id?: string; player_name: string; won: boolean; winner?: string | null }
         Update: { created_at?: string; group_name?: string; id?: string; player_name?: string; won?: boolean }
         Relationships: []
       }

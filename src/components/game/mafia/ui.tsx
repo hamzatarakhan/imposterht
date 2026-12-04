@@ -4,7 +4,7 @@ import { useSettings } from '@/context/SettingsContext';
 import {
   MafiaPlayer, MafiaRole, MafiaState, MafiaAction, Ranking, ROLE_INFO, STEP_INFO, isMafia, nightSteps, addResult, rankOrder, buildRoles, maxMafia, MAFIA_SPECIALS, TOWN_SPECIALS, NO_SHOT,
 } from '@/lib/mafia';
-import { fetchRanking, pushResult } from '@/services/mafiaRankingService';
+import { fetchHistory, fetchRanking, GameRecord, pushResult } from '@/services/mafiaRankingService';
 import { hasArabicVoice, unlockSpeech } from './autoNarrator';
 
 export const useTap = () => {
@@ -247,6 +247,33 @@ export const loadMe = (): { name: string; avatar: string } | null => { try { ret
 export const saveMe = (name: string, avatar: string) => { try { localStorage.setItem('mafia_me', JSON.stringify({ name, avatar })); } catch { /* private mode */ } };
 
 const GROUP_KEY = 'mafia_group';
+const HISTORY_KEY = 'mafia_history';
+const loadHistory = (): GameRecord[] => { try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch { return []; } };
+
+/** The last games: the group's (from the database) if a group is set, otherwise this phone's. */
+export const HistoryView: React.FC<{ group: string; refresh?: unknown }> = ({ group, refresh }) => {
+  const [list, setList] = useState<GameRecord[]>([]);
+  useEffect(() => {
+    let live = true;
+    const t = setTimeout(() => { void (group ? fetchHistory(group) : Promise.resolve(loadHistory())).then((h) => { if (live) setList(h ?? loadHistory()); }); }, 500);
+    return () => { live = false; clearTimeout(t); };
+  }, [group, refresh]);
+  if (!list.length) return null;
+  return (
+    <div className="card-game space-y-2">
+      <h2 className="font-bold">📜 آخر الألعاب</h2>
+      {list.slice(0, 10).map((g) => (
+        <div key={g.at} className="text-sm border-b border-border/40 last:border-0 pb-2 last:pb-0">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-bold">{g.win === 'mafia' ? '🔪 فازت المافيا' : g.win === 'town' ? '👍 فازوا المواطنين' : '🏆 فازوا'}</span>
+            <span className="text-[11px] text-muted-foreground">{new Date(g.at).toLocaleDateString('ar-JO', { day: 'numeric', month: 'short' })} · {g.players} لاعبين</span>
+          </div>
+          <p className="text-xs text-muted-foreground">{g.winners.join('، ') || '—'}</p>
+        </div>
+      ))}
+    </div>
+  );
+};
 export const loadGroup = () => { try { return localStorage.getItem(GROUP_KEY) ?? ''; } catch { return ''; } };
 
 /** Adds a finished game: always to this phone's ranking, and to the group's shared ranking when a group is set. */
@@ -255,6 +282,9 @@ export async function recordResult(g: MafiaState, group: string): Promise<Rankin
   const players = g.players.filter((p) => !p.id?.startsWith('bot-'));
   const local = addResult(loadRanking(), players, g.phase.win);
   saveRanking(local);
+  const win = g.phase.win;
+  const game: GameRecord = { at: new Date().toISOString(), win, winners: players.filter((p) => ROLE_INFO[p.role].team === win).map((p) => p.name), players: players.length };
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify([game, ...loadHistory()].slice(0, 30))); } catch { /* private mode */ }
   if (!group) return local;
   await pushResult(group, players, g.phase.win);
   return (await fetchRanking(group)) ?? local;

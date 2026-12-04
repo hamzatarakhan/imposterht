@@ -3,7 +3,7 @@ import { Plus, X } from 'lucide-react';
 import { AVATAR_OPTIONS } from '@/context/GameContext';
 import { useSavedPlayers } from '@/hooks/useSavedPlayers';
 import { MafiaAction, MafiaRole, MafiaState, MIN_PLAYERS, mafiaReducer, newGame, suggestRoles } from '@/lib/mafia';
-import { CardsOnlyView, RankingView, RoleCard, RoleEditor, Shell, DEFAULT_LOOK, GroupField, loadGroup, recordResult, saveRanking, useRanking, useTap } from './ui';
+import { CardsOnlyView, RankingView, HistoryView, RoleCard, RoleEditor, Shell, DEFAULT_LOOK, GroupField, loadGroup, recordResult, saveRanking, useRanking, useTap } from './ui';
 
 /** One phone, held by the narrator; cards are revealed by passing the phone around. */
 const MafiaLocal: React.FC<{ onQuit: () => void }> = ({ onQuit }) => {
@@ -90,6 +90,7 @@ const MafiaLocal: React.FC<{ onQuit: () => void }> = ({ onQuit }) => {
       {n >= MIN_PLAYERS && <RoleEditor n={n} roles={roleList} setRoles={setRoles} look={look} setLook={setLook} />}
       <GroupField group={group} setGroup={setGroup} />
       <RankingView ranking={ranking} group={group.trim()} onReset={group.trim() ? undefined : () => { saveRanking({}); setRanking({}); }} />
+      <HistoryView group={group.trim()} refresh={ranking} />
     </Shell>
   );
 };

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Share2, QrCode } from 'lucide-react';
+import { Share2, QrCode, Pencil, X, Check } from 'lucide-react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { AVATAR_OPTIONS } from '@/context/GameContext';
@@ -8,7 +8,7 @@ import {
   MafiaAction, MafiaRole, MIN_PLAYERS, NO_SHOT, STEP_INFO, isMafia, mafiaDecision, mafiaReducer, newGame, nightSteps, suggestRoles, voteResult,
 } from '@/lib/mafia';
 import QRCodeModal from '../QRCodeModal';
-import { DayInfo, EndView, NoShotButton, DEFAULT_LOOK, GroupField, RankingView, WinnerButtons, loadGroup, loadMe, recordResult, saveMe, saveRanking, useRanking, OutCard, PlayerGrid, RoleCard, RoleEditor, SheikhAnswer, Shell, useTap } from './ui';
+import { DayInfo, EndView, NoShotButton, DEFAULT_LOOK, GroupField, RankingView, HistoryView, WinnerButtons, loadGroup, loadMe, recordResult, saveMe, saveRanking, useRanking, OutCard, PlayerGrid, RoleCard, RoleEditor, SheikhAnswer, Shell, useTap } from './ui';
 import { Lobbyist, Snapshot } from './autoNarrator';
 
 // ponytail: the room creator's phone holds the whole game and talks to players over a Supabase Realtime channel
@@ -52,12 +52,32 @@ function botActs(sn: Snapshot): Act[] {
   return acts;
 }
 
-/** Per-tab player id: survives a refresh, but two tabs in one browser are two different players. */
+/** This phone's player id: survives a refresh and closing the browser. */
 export const tabId = () => {
-  let id = sessionStorage.getItem('mafia_tab_id');
-  if (!id) { id = crypto.randomUUID(); sessionStorage.setItem('mafia_tab_id', id); }
-  return id;
+  try {
+    const id = localStorage.getItem('mafia_player_id') ?? sessionStorage.getItem('mafia_tab_id') ?? crypto.randomUUID();
+    localStorage.setItem('mafia_player_id', id);
+    return id;
+  } catch { return crypto.randomUUID(); }
 };
+
+/** Who's in the room: everyone who joined stays (marked away when their phone drops) until the host removes them.
+ * Someone back on a new id with the same name takes their old place, in the lobby and in a running game. */
+function mergeLobby<S extends Snapshot>(sn: S, present: Lobbyist[]): S {
+  const here = new Set(present.map((p) => p.id));
+  const kicked = new Set(sn.kicked ?? []);
+  let lobby = sn.lobby.map((l) => ({ ...l, away: !here.has(l.id) }));
+  let { game, seen } = sn;
+  for (const p of present) {
+    if (kicked.has(p.id) || lobby.some((l) => l.id === p.id)) continue;
+    const old = lobby.find((l) => l.away && l.name.trim() === p.name.trim());
+    if (!old) { lobby = [...lobby, { ...p, away: false }]; continue; }
+    lobby = lobby.map((l) => (l === old ? { ...l, id: p.id, away: false } : l));
+    if (game) game = { ...game, players: game.players.map((q) => (q.id === old.id ? { ...q, id: p.id } : q)) };
+    seen = seen.map((x) => (x === old.id ? p.id : x));
+  }
+  return { ...sn, lobby, game, seen };
+}
 
 export const newRoomCode = () => Array.from({ length: 5 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 31)]).join('');
 
@@ -140,11 +160,13 @@ export const MafiaHost: React.FC<{ code: string; onQuit: () => void }> = ({ code
   const me = useMemo(() => ({ id: tabId(), name: 'الراوي', avatar: '🎙️', host: true }), []);
   const storeKey = `mafia_host_${code}`;
   const [snap, setSnap] = useState<HostSnap>(() => {
-    try { return { ...emptySnap, ...JSON.parse(sessionStorage.getItem(storeKey) || '{}') }; } catch { return emptySnap; }
+    try { return { ...emptySnap, ...JSON.parse(localStorage.getItem(storeKey) || '{}') }; } catch { return emptySnap; }
   });
   const [roles, setRoles] = useState<MafiaRole[] | null>(null);
   const [look, setLook] = useState(DEFAULT_LOOK);
   const [showQR, setShowQR] = useState(false);
+  const [editing, setEditing] = useState<{ id: string; name: string } | null>(null);
+  const [kickAsk, setKickAsk] = useState<string | null>(null);
   const [myName, setMyName] = useState(snap.auto?.name ?? loadMe()?.name ?? savedPlayers[0]?.name ?? '');
   const [myAvatar, setMyAvatar] = useState(snap.auto?.avatar ?? loadMe()?.avatar ?? savedPlayers[0]?.avatar ?? '👤');
   const snapRef = useRef(snap);
@@ -152,13 +174,13 @@ export const MafiaHost: React.FC<{ code: string; onQuit: () => void }> = ({ code
 
   const { connected, send } = useChannel(code, me, {
     onAct: (a) => setSnap((sn) => applyAct(sn, a)),
-    onPresence: (lobby) => setSnap((sn) => ({ ...sn, lobby })),
+    onPresence: (present) => setSnap((sn) => mergeLobby(sn, present)),
     onJoin: () => send('state', snapRef.current),
   });
 
   useEffect(() => {
     send('state', snap);
-    try { sessionStorage.setItem(storeKey, JSON.stringify(snap)); } catch { /* private mode */ }
+    try { localStorage.setItem(storeKey, JSON.stringify(snap)); } catch { /* private mode */ }
   }, [snap, connected]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const dispatch = (a: MafiaAction) => setSnap((sn) => withAction(sn, a));
@@ -184,7 +206,7 @@ export const MafiaHost: React.FC<{ code: string; onQuit: () => void }> = ({ code
     return () => clearInterval(t);
   }, [hasBots]);
 
-  const quit = () => { try { sessionStorage.removeItem(storeKey); } catch { /* ignore */ } onQuit(); };
+  const quit = () => { try { localStorage.removeItem(storeKey); } catch { /* ignore */ } onQuit(); };
   const restart = () => setSnap((sn) => ({ ...sn, game: null, seen: [], votes: {}, mafiaPicks: {} }));
   const link = `${window.location.origin}/?mafia=${code}`;
   const share = async () => {
@@ -210,13 +232,25 @@ export const MafiaHost: React.FC<{ code: string; onQuit: () => void }> = ({ code
   // Lobby
   const hostPlayer: Lobbyist | null = myName.trim() ? { id: me.id, name: myName.trim(), avatar: myAvatar } : null;
   const people = [...(hostPlayer ? [hostPlayer] : []), ...snap.lobby, ...snap.bots];
+  const inLobby = (id: string) => snap.lobby.some((l) => l.id === id);
+  const rename = () => {
+    const name = editing?.name.trim();
+    if (editing && name) setSnap((sn) => ({ ...sn, lobby: sn.lobby.map((l) => (l.id === editing.id ? { ...l, name: name.slice(0, 20) } : l)) }));
+    setEditing(null);
+  };
+  const kick = (id: string) => {
+    if (kickAsk !== id) { setKickAsk(id); return; }
+    setKickAsk(null);
+    setRoles(null);
+    setSnap((sn) => ({ ...sn, lobby: sn.lobby.filter((l) => l.id !== id), kicked: [...(sn.kicked ?? []), id] }));
+  };
   const n = people.length;
   const roleList = roles && roles.length === n ? roles : n >= MIN_PLAYERS ? suggestRoles(n) : [];
   const canStart = n >= MIN_PLAYERS && !!hostPlayer;
   const deal = () => {
     tap(50);
     if (hostPlayer) saveMe(hostPlayer.name, hostPlayer.avatar);
-    setSnap((sn) => ({ ...sn, auto: hostPlayer, cardsOnly: true, game: { ...newGame(people, roleList), ...look }, seen: [], votes: {}, mafiaPicks: {} }));
+    setSnap((sn) => ({ ...sn, auto: hostPlayer, cardsOnly: true, game: { ...newGame(people.map(({ id, name, avatar }) => ({ id, name, avatar })), roleList), ...look }, seen: [], votes: {}, mafiaPicks: {} }));
   };
 
   return (
@@ -249,7 +283,26 @@ export const MafiaHost: React.FC<{ code: string; onQuit: () => void }> = ({ code
       <div className="card-game">
         <h2 className="font-bold mb-3">👥 اللاعبين ({n})</h2>
         {n === 0 ? <p className="text-sm text-muted-foreground">⏳ بانتظار اللاعبين…</p> : (
-          <div className="flex flex-wrap gap-2">{people.map((p) => <span key={p.id} className="px-3 py-1.5 rounded-full bg-secondary text-sm font-bold">{p.avatar} {p.name}{p.id === me.id ? ' (إنت)' : ''}</span>)}</div>
+          <div className="space-y-2">{people.map((p) => editing?.id === p.id ? (
+            <div key={p.id} className="flex gap-2">
+              <input value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && rename()} autoFocus maxLength={20}
+                className="flex-1 text-sm font-bold py-2 px-3 rounded-xl bg-secondary border-2 border-primary focus:outline-none" />
+              <button onClick={rename} className="px-3 rounded-xl bg-primary text-primary-foreground" aria-label="احفظ"><Check size={18} /></button>
+            </div>
+          ) : (
+            <div key={p.id} className={`flex items-center gap-2 py-2 px-3 rounded-xl bg-secondary ${p.away ? 'opacity-60' : ''}`}>
+              <span className="text-xl">{p.avatar}</span>
+              <span className="flex-1 text-sm font-bold">{p.name}{p.id === me.id ? ' (إنت)' : ''}
+                {'away' in p && p.away && <span className="block text-[11px] font-normal text-muted-foreground">طالع هلأ، بيضل بالغرفة وبياخد كرته لما يرجع</span>}</span>
+              {inLobby(p.id) && <>
+                <button onClick={() => { tap(); setEditing({ id: p.id, name: p.name }); }} className="p-1.5 text-muted-foreground hover:text-foreground" aria-label={`عدّل اسم ${p.name}`}><Pencil size={16} /></button>
+                <button onClick={() => { tap(); kick(p.id); }} aria-label={`طلّع ${p.name}`}
+                  className={kickAsk === p.id ? 'px-2 py-1 rounded-lg bg-destructive text-destructive-foreground text-xs font-bold' : 'p-1.5 text-muted-foreground hover:text-destructive'}>
+                  {kickAsk === p.id ? 'طلّعه؟' : <X size={16} />}
+                </button>
+              </>}
+            </div>
+          ))}</div>
         )}
         <button onClick={() => { tap(); setRoles(null); setSnap((sn) => ({ ...sn, bots: sn.bots.length ? [] : BOTS })); }}
           className="mt-3 w-full py-2.5 rounded-xl border-2 border-dashed border-border text-sm font-bold text-muted-foreground hover:text-foreground">
@@ -259,6 +312,7 @@ export const MafiaHost: React.FC<{ code: string; onQuit: () => void }> = ({ code
       {n >= MIN_PLAYERS && <RoleEditor n={n} roles={roleList} setRoles={setRoles} look={look} setLook={setLook} />}
       <GroupField group={group} setGroup={setGroup} />
       <RankingView ranking={ranking} group={group.trim()} onReset={group.trim() ? undefined : () => { saveRanking({}); setRanking({}); }} />
+      <HistoryView group={group.trim()} refresh={ranking} />
     </Shell>
   );
 };
@@ -286,6 +340,13 @@ const PlayerView: React.FC<{
   );
 
   if (!snap) return wrap('غرفة المافيا', <div className="card-game text-center"><div className="text-5xl mb-3">⏳</div><p className="font-bold">عم ندوّر على الغرفة {hello?.code}…</p><p className="text-sm text-muted-foreground mt-1">تأكد إنّو صاحب الغرفة فاتحها</p></div>);
+  if (snap.kicked?.includes(myId) && !mine) return wrap('غرفة المافيا', (
+    <div className="card-game text-center">
+      <div className="text-5xl mb-3">👋</div>
+      <p className="text-lg font-bold">صاحب الغرفة طلّعك منها</p>
+      <button onClick={onQuit} className="mt-4 w-full btn-secondary-game">ارجع</button>
+    </div>
+  ));
   if (!g) return wrap('غرفة المافيا', (
     <div className="card-game text-center">
       <div className="text-5xl mb-3">{hello?.avatar}</div>
