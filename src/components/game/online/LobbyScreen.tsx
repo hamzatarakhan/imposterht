@@ -20,6 +20,12 @@ const LobbyScreen: React.FC = () => {
   const [editingPlayer, setEditingPlayer] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
   const [editAvatar, setEditAvatar] = useState('');
+  const [kickConfirm, setKickConfirm] = useState<string | null>(null);
+  const kick = async (playerId: string) => {
+    if (kickConfirm !== playerId) { setKickConfirm(playerId); return; }
+    setKickConfirm(null);
+    if (!room || !(await roomService.kickPlayer(room.id, playerId))) toast.error('ما زبط، جرّب كمان مرة');
+  };
 
   const handleCopyCode = async () => {
     if (!room?.code) return;
@@ -179,7 +185,6 @@ const LobbyScreen: React.FC = () => {
               {players.map((player, index) => {
                 const isSelf = player.player_id === currentPlayer?.player_id;
                 const canEdit = isSelf || isHost;
-                console.log('[LobbyDebug]', { playerName: player.name, playerId: player.player_id, currentPlayerId: currentPlayer?.player_id, isSelf, isHost, canEdit });
                 const isEditing = editingPlayer === player.player_id;
 
                 if (isEditing) {
@@ -244,6 +249,15 @@ const LobbyScreen: React.FC = () => {
                     )}
                     {player.is_host && (
                       <Crown size={18} className="text-yellow-500" />
+                    )}
+                    {isHost && !isSelf && (
+                      <button
+                        onClick={() => kick(player.player_id)}
+                        aria-label={`طلّع ${player.name}`}
+                        className={`rounded-lg transition-colors ${kickConfirm === player.player_id ? 'px-2 py-1 bg-destructive text-destructive-foreground text-xs font-bold' : 'p-1.5 text-muted-foreground hover:text-destructive'}`}
+                      >
+                        {kickConfirm === player.player_id ? 'طلّعه؟' : <X size={16} />}
+                      </button>
                     )}
                   </div>
                 );

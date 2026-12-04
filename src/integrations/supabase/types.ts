@@ -1045,6 +1045,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      kick_player_secure: {
+        Args: { p_host_player_id: string; p_room_id: string; p_target_player_id: string }
+        Returns: boolean
+      }
       submit_word_guess: {
         Args: { p_guessed_word: string; p_player_id: string; p_room_id: string }
         Returns: boolean

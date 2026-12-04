@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode, useCa
 import { Room, RoomPlayer, OnlineGameScreen } from '@/types/online';
 import * as roomService from '@/services/roomService';
 import { Category } from '@/data/words';
+import { toast } from '@/hooks/use-toast';
 
 interface OnlineGameState {
   screen: OnlineGameScreen;
@@ -49,6 +50,19 @@ const initialState: OnlineGameState = {
 
 const OnlineGameContext = createContext<OnlineGameContextType | undefined>(undefined);
 
+/** The room this phone is in, so a refresh lands back in it. */
+const ROOM_KEY = 'imposter_room_id';
+const rememberRoom = (id: string | null) => {
+  try { if (id) localStorage.setItem(ROOM_KEY, id); else localStorage.removeItem(ROOM_KEY); } catch { /* private mode */ }
+};
+
+/** The host took us out of the room: back to the start, with a note. */
+const kickedOut = (prev: OnlineGameState, players: RoomPlayer[], me: RoomPlayer | undefined): OnlineGameState | null => {
+  if (me || !prev.currentPlayer || players.length === 0) return null;
+  toast({ title: 'صاحب الغرفة طلّعك منها 👋', description: 'إذا بدك ترجع، ادخل بالكود من جديد' });
+  return { ...initialState, myPlayerId: prev.myPlayerId };
+};
+
 export const OnlineGameProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [state, setState] = useState<OnlineGameState>(initialState);
 
@@ -72,7 +86,22 @@ export const OnlineGameProvider: React.FC<{ children: ReactNode }> = ({ children
     } else {
       setState(prev => ({ ...prev, myPlayerId: playerId }));
     }
+
+    // Back in the room after a refresh, if we're still one of its players
+    let savedRoom: string | null = null;
+    try { savedRoom = localStorage.getItem(ROOM_KEY); } catch { /* private mode */ }
+    if (!savedRoom || (joinCode && joinCode.length === 6)) return; // a new invite link wins
+    void (async () => {
+      const [room, players] = await Promise.all([roomService.getRoom(savedRoom!), roomService.getRoomPlayers(savedRoom!)]);
+      const me = players.find((p) => p.player_id === playerId);
+      if (!room || !me) { rememberRoom(null); return; }
+      setState((prev) => prev.room ? prev : {
+        ...prev, room, players, currentPlayer: me, isHost: me.is_host, pendingJoinCode: null, screen: 'lobby',
+      });
+    })();
   }, []);
+
+  useEffect(() => { rememberRoom(state.room?.id ?? null); }, [state.room?.id]);
 
   // Subscribe to room changes
   useEffect(() => {
@@ -91,7 +120,7 @@ export const OnlineGameProvider: React.FC<{ children: ReactNode }> = ({ children
         (players) => {
           if (cancelled) return;
           const myPlayer = players.find((p) => p.player_id === state.myPlayerId);
-          setState((prev) => ({
+          setState((prev) => kickedOut(prev, players, myPlayer) ?? ({
             ...prev,
             players,
             currentPlayer: myPlayer || null,
@@ -117,7 +146,7 @@ export const OnlineGameProvider: React.FC<{ children: ReactNode }> = ({ children
       if (cancelled || !room) return;
 
       const myPlayer = players.find((p) => p.player_id === state.myPlayerId);
-      setState((prev) => ({
+      setState((prev) => kickedOut(prev, players, myPlayer) ?? ({
         ...prev,
         room,
         players,

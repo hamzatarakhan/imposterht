@@ -114,11 +114,7 @@ export const joinRoom = async (
     return { error: 'الغرفة غير موجودة' };
   }
 
-  if (room.status !== 'waiting') {
-    return { error: 'اللعبة بدأت بالفعل' };
-  }
-
-  // Check if player already in room
+  // Already in the room (e.g. after a refresh): let them straight back in
   const { data: existingPlayer } = await supabase
     .from('room_players')
     .select('*')
@@ -128,6 +124,10 @@ export const joinRoom = async (
 
   if (existingPlayer) {
     return { room: room as Room, player: existingPlayer as RoomPlayer };
+  }
+
+  if (room.status !== 'waiting') {
+    return { error: 'اللعبة بدأت بالفعل' };
   }
 
   // Get current player count
@@ -162,6 +162,16 @@ export const joinRoom = async (
   }
 
   return { room: room as Room, player: player as RoomPlayer };
+};
+
+// Host removes a player from the lobby
+export const kickPlayer = async (roomId: string, targetPlayerId: string): Promise<boolean> => {
+  const { data, error } = await supabase.rpc('kick_player_secure', {
+    p_room_id: roomId,
+    p_host_player_id: getOrCreatePlayerId(),
+    p_target_player_id: targetPlayerId,
+  });
+  return !error && !!data;
 };
 
 // Get room by ID using public view (excludes secret_word)
