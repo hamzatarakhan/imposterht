@@ -353,6 +353,19 @@ Deno.serve(async (req) => {
     })
   }
 
+  try {
+    await fetch(`${supabaseUrl}/functions/v1/process-email-queue`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${supabaseServiceKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: '{}',
+    })
+  } catch (error) {
+    console.error('Failed to trigger email queue processing', error)
+  }
+
   console.log('Transactional email enqueued', { templateName, effectiveRecipient })
 
   return new Response(

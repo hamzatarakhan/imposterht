@@ -1,5 +1,7 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { generateImage, GatewayError } from "@lovable.dev/ai-gateway";
+import type {} from "./generated/models.d.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -20,49 +22,17 @@ serve(async (req) => {
       });
     }
 
-    const apiKey = Deno.env.get("LOVABLE_API_KEY");
-    if (!apiKey) {
-      throw new Error("LOVABLE_API_KEY not configured");
-    }
-
-    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash-image",
-        messages: [
-          {
-            role: "user",
-            content: `Generate a photorealistic, ultra high resolution 4K image of "${word}". The image should be a stunning, detailed photograph with professional lighting and sharp focus. Clean background, no text or watermarks.`,
-          },
-        ],
-        modalities: ["image", "text"],
-      }),
+    const data = await generateImage({
+      model: "openai/gpt-image-2.5-sunburst",
+      prompt: `Generate a photorealistic, ultra high resolution 4K image of "${word}". The image should be a stunning, detailed photograph with professional lighting and sharp focus. Clean background, no text or watermarks.`,
+      size: "1024x1024",
+      n: 1,
+      output_format: "png",
     });
-
-    if (!response.ok) {
-      const errText = await response.text();
-      console.error("AI Gateway error:", errText);
-      if (response.status === 402) {
-        return new Response(JSON.stringify({ error: "no_credits", imageUrl: null }), {
-          status: 200,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      if (response.status === 429) {
-        return new Response(JSON.stringify({ error: "rate_limited", imageUrl: null }), {
-          status: 200,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      throw new Error(`AI Gateway returned ${response.status}`);
-    }
-
-    const data = await response.json();
-    const imageUrl = data.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+    const image = data.data?.[0];
+    const imageUrl = image?.url || (image?.b64_json
+      ? `data:image/png;base64,${image.b64_json}`
+      : undefined);
 
     if (!imageUrl) {
       throw new Error("No image generated");
@@ -73,7 +43,16 @@ serve(async (req) => {
     });
   } catch (error) {
     console.error("Error:", error);
-    return new Response(JSON.stringify({ error: error.message }), {
+    if (error instanceof GatewayError && (error.httpStatus === 402 || error.httpStatus === 429)) {
+      return new Response(JSON.stringify({
+        error: error.httpStatus === 402 ? "no_credits" : "rate_limited",
+        imageUrl: null,
+      }), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : "Image generation failed" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

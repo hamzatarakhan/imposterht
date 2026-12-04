@@ -23,6 +23,16 @@ interface Act { from: string; kind: 'seen' | 'pick' | 'vote' | 'boy'; idx?: numb
 
 const emptySnap: HostSnap = { lobby: [], game: null, seen: [], votes: {}, mafiaPicks: {}, auto: null, bots: [] };
 
+/** The 🧪 test-bots button shows only for testers: open the site once with ?test=1 (and ?test=0 to hide it again). */
+const TESTER = (() => {
+  try {
+    const q = new URLSearchParams(window.location.search).get('test');
+    if (q === '1') localStorage.setItem('mafia_tester', '1');
+    if (q === '0') localStorage.removeItem('mafia_tester');
+    return localStorage.getItem('mafia_tester') === '1';
+  } catch { return false; }
+})();
+
 const BOTS: Lobbyist[] = Array.from({ length: 5 }, (_, i) => ({ id: `bot-${i + 1}`, name: `بوت ${i + 1}`, avatar: '🤖' }));
 
 /** What the 🧪 test bots would do right now: confirm cards, act on their night turn, vote, take someone if the boy. */
@@ -304,10 +314,12 @@ export const MafiaHost: React.FC<{ code: string; onQuit: () => void }> = ({ code
             </div>
           ))}</div>
         )}
-        <button onClick={() => { tap(); setRoles(null); setSnap((sn) => ({ ...sn, bots: sn.bots.length ? [] : BOTS })); }}
-          className="mt-3 w-full py-2.5 rounded-xl border-2 border-dashed border-border text-sm font-bold text-muted-foreground hover:text-foreground">
-          {snap.bots.length ? '🧪 شيل اللاعبين التجريبيين' : '🧪 تيست: ضيف 5 لاعبين تجريبيين'}
-        </button>
+        {(TESTER || snap.bots.length > 0) && (
+          <button onClick={() => { tap(); setRoles(null); setSnap((sn) => ({ ...sn, bots: sn.bots.length ? [] : BOTS })); }}
+            className="mt-3 w-full py-2.5 rounded-xl border-2 border-dashed border-border text-sm font-bold text-muted-foreground hover:text-foreground">
+            {snap.bots.length ? '🧪 شيل اللاعبين التجريبيين' : '🧪 تيست: ضيف 5 لاعبين تجريبيين'}
+          </button>
+        )}
       </div>
       {n >= MIN_PLAYERS && <RoleEditor n={n} roles={roleList} setRoles={setRoles} look={look} setLook={setLook} />}
       <GroupField group={group} setGroup={setGroup} />
