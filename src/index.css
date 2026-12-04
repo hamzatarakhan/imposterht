@@ -207,7 +207,7 @@ html:not(.dark) * {
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 body { -webkit-tap-highlight-color: transparent; }
 #root { --app-h: calc(100dvh - env(safe-area-inset-top)); --frame: 0px; height: calc(var(--app-h) + 2 * var(--frame) + env(safe-area-inset-top)); position: relative; overflow: hidden; padding-top: env(safe-area-inset-top); }
-#app-scroll { height: 100%; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+#app-scroll { height: 100%; overflow-x: hidden; overflow-y: auto; overscroll-behavior: none; -webkit-overflow-scrolling: touch; }
 #root .min-h-screen, #root .min-h-\[100dvh\] { min-height: var(--app-h); }
 #root .h-\[100dvh\] { height: var(--app-h); }
 button, a, [role="button"] { touch-action: manipulation; -webkit-user-select: none; user-select: none; }

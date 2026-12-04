@@ -159,6 +159,8 @@ const HubScreen: React.FC = () => {
   const [showQRModal, setShowQRModal] = React.useState(false);
   const [showVideoModal, setShowVideoModal] = React.useState(false);
   const [showInstallSteps, setShowInstallSteps] = React.useState(false);
+  // Opened from the home-screen icon: no need to explain how to install
+  const installed = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
   const [showGroupsModal, setShowGroupsModal] = React.useState(false);
   const [newPlayerName, setNewPlayerName] = React.useState("");
   const [newPlayerAvatar, setNewPlayerAvatar] = React.useState("👤");
@@ -237,7 +239,7 @@ const HubScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col p-6 relative">
+    <div className="min-h-screen flex flex-col px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] relative">
       {/* Background effects */}
       <div className="absolute inset-0 bg-gradient-to-br from-background via-card/50 to-background" />
       <div className="absolute top-20 left-10 w-32 h-32 bg-primary/10 rounded-full blur-3xl" />
@@ -409,9 +411,9 @@ const HubScreen: React.FC = () => {
       </Dialog>
 
       {/* Main Content */}
-      <div className="relative z-10 flex-1 flex flex-col items-center justify-center my-[32px]">
+      <div className="relative z-10 flex-1 flex flex-col items-center justify-center">
         {/* Logo */}
-        <div className="text-center mb-8">
+        <div className="text-center mb-4">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-secondary/40 border border-border/40 backdrop-blur-sm mb-3">
             <span className="text-2xl">🎮</span>
             <h1 className="text-xl font-black text-gradient">فعاليات</h1>
@@ -420,7 +422,7 @@ const HubScreen: React.FC = () => {
         </div>
 
         {/* Games: 2×2 so all four cards are equal */}
-        <div className="w-full max-w-sm grid grid-cols-2 auto-rows-fr gap-3 mb-8">
+        <div className="w-full max-w-sm grid grid-cols-2 auto-rows-fr gap-3 mb-4">
           {games.map((game) => (
             <div
               key={game.id}
@@ -607,7 +609,7 @@ const HubScreen: React.FC = () => {
             </a>
           </div>
 
-          <button
+          {!installed && <button
             onClick={() => {
               playSound("click");
               vibrate(30);
@@ -617,9 +619,9 @@ const HubScreen: React.FC = () => {
           >
             <Download size={20} />
             كيف أضيف التطبيق للشاشة الرئيسية؟
-          </button>
+          </button>}
 
-          {isInstallable && (
+          {isInstallable && !installed && (
             <button
               onClick={() => {
                 playSound("click");
@@ -636,7 +638,7 @@ const HubScreen: React.FC = () => {
       </div>
 
       {/* Footer */}
-      <div className="relative z-10 flex flex-col items-center py-5 gap-2.5">
+      <div className="relative z-10 flex flex-col items-center pt-2 gap-2">
         <p className="text-[11px] text-muted-foreground/80 tracking-wide">
           Powered by <span className="text-primary font-bold">Hamza Tarkhan</span>
         </p>
