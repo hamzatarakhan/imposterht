@@ -161,6 +161,25 @@ const HubScreen: React.FC = () => {
   const [showInstallSteps, setShowInstallSteps] = React.useState(false);
   // Opened from the home-screen icon: no need to explain how to install
   const installed = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  // Like a native home screen: never scroll. If the page is taller than this phone's screen, shrink it just enough to fit.
+  const rootRef = useRef<HTMLDivElement>(null);
+  React.useLayoutEffect(() => {
+    const fit = () => {
+      const el = rootRef.current;
+      const box = document.getElementById("app-scroll");
+      if (!el || !box) return;
+      el.style.zoom = "1";
+      el.style.minHeight = "0";
+      const need = el.scrollHeight;
+      const avail = box.clientHeight;
+      const z = need > avail ? Math.max(0.75, (avail - 2) / need) : 1;
+      el.style.zoom = String(z);
+      el.style.minHeight = `${Math.floor((avail - 1) / z)}px`; // -1px: rounding must never leave a scroll
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
   const [showGroupsModal, setShowGroupsModal] = React.useState(false);
   const [newPlayerName, setNewPlayerName] = React.useState("");
   const [newPlayerAvatar, setNewPlayerAvatar] = React.useState("👤");
@@ -239,7 +258,7 @@ const HubScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] relative">
+    <div ref={rootRef} className="min-h-screen flex flex-col px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] relative">
       {/* Background effects */}
       <div className="absolute inset-0 bg-gradient-to-br from-background via-card/50 to-background" />
       <div className="absolute top-20 left-10 w-32 h-32 bg-primary/10 rounded-full blur-3xl" />
