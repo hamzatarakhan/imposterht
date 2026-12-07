@@ -141,8 +141,12 @@ describe('cards-only games and ranking', () => {
     const players = mk([['mafia', true], ['sheikh', true], ['citizen', false]]);
     let r = addResult({}, players, 'town');
     r = addResult(r, players, 'mafia');
-    expect(r).toEqual({ p0: { wins: 1, games: 2 }, p1: { wins: 1, games: 2 }, p2: { wins: 1, games: 2 } });
+    // mafia win = 2 points, town win = 1
+    expect(r).toEqual({ p0: { wins: 1, games: 2, points: 2 }, p1: { wins: 1, games: 2, points: 1 }, p2: { wins: 1, games: 2, points: 1 } });
     r = addResult(r, players, 'town');
-    expect(rankOrder(r)[0][0]).toBe('p1');
+    expect(rankOrder(r)[0][0]).toBe('p0'); // all on 2 points in 3 games: order kept
+    r = addResult(r, players, 'mafia');
+    expect(rankOrder(r)[0]).toEqual(['p0', { wins: 2, games: 4, points: 4 }]); // two mafia wins beat two town wins
+    expect(addResult({ old: { wins: 3, games: 4 } }, [{ ...players[0], name: 'old' }], 'mafia').old.points).toBe(5); // old saves: wins count as points
   });
 });

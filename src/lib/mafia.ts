@@ -217,17 +217,23 @@ export function mafiaReducer(s: MafiaState, a: MafiaAction): MafiaState {
 
 // ---------- ranking across games (kept on the room creator's phone) ----------
 
-export type Ranking = Record<string, { wins: number; games: number }>;
+// points is optional: rankings saved before points existed only have wins (1 point each).
+export type Ranking = Record<string, { wins: number; games: number; points?: number }>;
 
-/** Adds one finished game: every player gets a game, the winning team's players get a win. */
+/** The mafia are few and win less often, so their win is worth more. */
+export const winPoints = (win: 'mafia' | 'town') => (win === 'mafia' ? 2 : 1);
+export const pointsOf = (e: Ranking[string]) => e.points ?? e.wins;
+
+/** Adds one finished game: every player gets a game, the winning team's players get a win and its points. */
 export function addResult(r: Ranking, players: MafiaPlayer[], win: 'mafia' | 'town'): Ranking {
   const next = { ...r };
   for (const p of players) {
     const cur = next[p.name] ?? { wins: 0, games: 0 };
-    next[p.name] = { wins: cur.wins + (ROLE_INFO[p.role].team === win ? 1 : 0), games: cur.games + 1 };
+    const won = ROLE_INFO[p.role].team === win;
+    next[p.name] = { wins: cur.wins + (won ? 1 : 0), games: cur.games + 1, points: pointsOf(cur) + (won ? winPoints(win) : 0) };
   }
   return next;
 }
 
-/** Most wins first; fewer games breaks a tie. */
-export const rankOrder = (r: Ranking) => Object.entries(r).sort((a, b) => b[1].wins - a[1].wins || a[1].games - b[1].games);
+/** Most points first; fewer games breaks a tie. */
+export const rankOrder = (r: Ranking) => Object.entries(r).sort((a, b) => pointsOf(b[1]) - pointsOf(a[1]) || a[1].games - b[1].games);
