@@ -251,6 +251,14 @@ const FeedbackModal: React.FC<Props> = ({ open, roundsCompleted, onSubmitted }) 
                 </>
               )}
             </button>
+
+            <button
+              onClick={handleClose}
+              disabled={submitting}
+              className="w-full py-1 text-sm font-bold text-muted-foreground hover:text-foreground transition-colors"
+            >
+              تخطّي هلأ
+            </button>
           </>
         ) : (
           <div className="text-center space-y-4 py-4">

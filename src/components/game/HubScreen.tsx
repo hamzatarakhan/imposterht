@@ -258,7 +258,7 @@ const HubScreen: React.FC = () => {
   };
 
   return (
-    <div ref={rootRef} className="min-h-screen flex flex-col px-6 pt-4 pb-[max(1rem,var(--safe-b))] relative">
+    <div ref={rootRef} className="min-h-screen flex flex-col px-6 pt-4 pb-[max(1rem,calc(var(--safe-b)_-_1rem))] relative">
       {/* Background effects */}
       {/* Fades back to the plain background at the bottom edge, so it meets the screen bottom without a seam */}
       <div className="absolute inset-0 bg-gradient-to-b from-background via-card/50 to-background" />

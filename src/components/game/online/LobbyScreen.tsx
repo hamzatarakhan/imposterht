@@ -144,7 +144,7 @@ const LobbyScreen: React.FC = () => {
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-auto px-5 pb-32 pt-4">
+        <div className="flex-1 overflow-auto px-5 pb-6 pt-4">
           {/* Room Code */}
           <div className="card-game bg-gradient-to-br from-primary/20 to-accent/20 mb-6">
             <p className="text-sm text-muted-foreground text-center mb-2">كود الغرفة</p>

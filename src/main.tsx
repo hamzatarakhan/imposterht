@@ -24,8 +24,8 @@ const standalone = window.matchMedia("(display-mode: standalone)").matches || (n
 const html = document.documentElement;
 const setAppHeight = () => {
   const screenH = window.innerWidth > window.innerHeight ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
-  // Home-screen app: html exactly screen-tall makes iOS give the page the whole screen (see index.css). Exact px, not 100vh:
-  // iOS 26's 100vh is taller than the screen and the page scrolled. Set before measuring, iOS grows the viewport after.
+  // Home-screen app: html exactly screen-tall makes iOS give the page the whole screen (WebKit 301108). Exact px, not 100vh:
+  // iOS 26's 100vh is taller than the screen and the page scrolled. The ResizeObserver below re-measures once iOS grows the viewport.
   if (standalone && !framed.matches) { html.style.height = `${screenH}px`; window.scrollTo(0, 0); }
   html.classList.toggle("ios-short", standalone && screenH - window.innerHeight > 20);
   if (framed.matches) root.style.removeProperty("--app-h");
@@ -33,7 +33,9 @@ const setAppHeight = () => {
 };
 setAppHeight();
 window.addEventListener("resize", setAppHeight);
-
+// iOS cold launch: #root can be measured before the window has its final size, with no resize event after
+// (splash filled only the top part). Re-measure whenever #root itself changes size.
+new ResizeObserver(setAppHeight).observe(root);
 framed.addEventListener("change", setAppHeight);
 
 createRoot(root).render(<div id="app-scroll"><App /></div>);

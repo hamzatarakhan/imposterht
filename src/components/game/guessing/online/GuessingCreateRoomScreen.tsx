@@ -49,7 +49,7 @@ const GuessingCreateRoomScreen: React.FC = () => {
         <h1 className="screen-title">إنشاء غرفة تخمين</h1>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-5 py-4 pb-56 space-y-5">
+      <div className="flex-1 overflow-y-auto px-5 py-4 pb-6 space-y-5">
         {/* Name & Avatar */}
         <div className="card-game">
           <h2 className="font-bold mb-3">👤 اسمك</h2>

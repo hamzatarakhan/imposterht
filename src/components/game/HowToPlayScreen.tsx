@@ -106,7 +106,7 @@ const HowToPlayScreen: React.FC = () => {
       </div>
       
       {/* Start Button: in the page under the content, so the fixed bar never hides anything */}
-      <div className="relative z-30 px-5 pt-3 pb-[max(1rem,var(--safe-b))]">
+      <div className="relative z-30 px-5 pt-3 pb-[max(1rem,calc(var(--safe-b)_-_1rem))]">
         <button
           onClick={handleStartGame}
           className="w-full btn-primary-game"

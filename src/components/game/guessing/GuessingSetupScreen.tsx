@@ -32,7 +32,7 @@ const GuessingSetupScreen: React.FC = () => {
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-5 py-4 pb-32 space-y-5">
+      <div className="flex-1 overflow-y-auto px-5 py-4 pb-6 space-y-5">
         {/* Players */}
         <div className="card-game">
           <h2 className="font-bold mb-4 flex items-center gap-2">
@@ -120,7 +120,7 @@ const GuessingSetupScreen: React.FC = () => {
       </div>
 
       {/* Start Button */}
-      <div className="sticky bottom-0 px-5 pt-4 pb-[max(1rem,var(--safe-b))] bg-gradient-to-t from-background via-background to-transparent">
+      <div className="sticky bottom-0 px-5 pt-4 pb-[max(1rem,calc(var(--safe-b)_-_1rem))] bg-gradient-to-t from-background via-background to-transparent">
         <button
           onClick={() => { playSound('click'); vibrate(50); startGame(p1, p2); }}
           disabled={!canStart}

@@ -130,7 +130,7 @@ const SetupScreen: React.FC = () => {
         </div>
         
         {/* Options */}
-        <div className="flex-1 overflow-auto px-5 pb-44 space-y-4 pt-4">
+        <div className="flex-1 overflow-auto px-5 pb-6 space-y-4 pt-4">
         {/* Player Count */}
         <div className="card-game">
           <div className="flex items-center justify-between mb-3">

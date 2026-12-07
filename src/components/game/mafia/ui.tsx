@@ -22,8 +22,8 @@ export const Shell: React.FC<{ title?: string; onBack?: () => void; children: Re
       )}
       <h1 className="screen-title">{title ?? 'المافيا'}</h1>
     </div>
-    <div className="flex-1 px-5 py-4 pb-32 space-y-4">{banner}{children}</div>
-    {footer && <div className="sticky bottom-0 px-5 pt-4 pb-[max(1rem,var(--safe-b))] bg-gradient-to-t from-background via-background to-transparent space-y-2">{footer}</div>}
+    <div className="flex-1 px-5 py-4 pb-6 space-y-4">{banner}{children}</div>
+    {footer && <div className="sticky bottom-0 px-5 pt-4 pb-[max(1rem,calc(var(--safe-b)_-_1rem))] bg-gradient-to-t from-background via-background to-transparent space-y-2">{footer}</div>}
   </div>
 );
 

@@ -141,18 +141,7 @@ export const useRoundCounter = () => {
     const s = readState();
     const now = Date.now();
     const totalRounds = s.rounds_completed + s.guessing_rounds_completed;
-    const currentVersion = getCurrentAppVersion();
-
-    // App was updated since last feedback → show again on first qualifying open.
-    // If the stored feedback version is missing (older state before this field existed),
-    // treat it as stale too so existing users still get prompted after this publish.
-    const versionChanged = currentVersion !== null && currentVersion !== s.last_feedback_app_version;
-    if (versionChanged) {
-      // Returning users see it immediately after an update
-      if (s.is_returning_user) return true;
-      // New users see it after at least one finished round post-update
-      if (totalRounds >= 1) return true;
-    }
+    // An app update alone never re-opens it (Hamza: not after every update).
 
     // Returning user, hasn't seen feedback yet after the new system → show immediately
     if (s.is_returning_user && s.last_feedback_at === null) return true;

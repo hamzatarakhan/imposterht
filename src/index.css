@@ -151,9 +151,11 @@
   .screen-title {
     @apply text-xl font-black leading-tight truncate;
   }
-  /* Bottom action bar (thumb zone): same blur, hairline and safe-area padding on every screen */
+  /* Bottom action bar (thumb zone): sticky at the end of the page (in flow, so pages need no big spacer under their content).
+     Bottom padding sits 1rem into the home-indicator inset so the button sits near the bottom edge. */
   .bottom-bar {
-    @apply fixed bottom-0 inset-x-0 z-30 max-w-md mx-auto bg-background/85 backdrop-blur-xl border-t border-border/40 px-5 pt-3 pb-[max(1rem,var(--safe-b))];
+    @apply sticky bottom-0 mt-auto w-full z-30 max-w-md mx-auto bg-background/85 backdrop-blur-xl border-t border-border/40 px-5 pt-3;
+    padding-bottom: max(1rem, calc(var(--safe-b) - 1rem));
   }
   /* Square icon button (back, settings, …): one size everywhere, instant press feedback */
   .icon-btn {
@@ -231,9 +233,6 @@ html:not(.dark) * {
 /* App shell: the page never scrolls or bounces; only #app-scroll does, so sticky top bars stay put like a native app.
    On a laptop/desktop the app sits inside a phone frame. --app-h replaces 100vh/100dvh inside the app. */
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
-/* iOS home-screen bug (WebKit 301108): the viewport is a status bar short while the page is shorter than the screen.
-   main.tsx sets html to exactly the screen height in px there (100vh/lvh overshoot on iOS 26 and made the page scroll).
-   If an iOS version still comes up short, main.tsx keeps html.ios-short and the fade below. */
 /* Bottom inset for bars/padding. iOS home-screen bug (see main.tsx): the page stops above the home indicator, so it needs none. */
 :root { --safe-b: env(safe-area-inset-bottom); }
 html.ios-short { --safe-b: 0px; }

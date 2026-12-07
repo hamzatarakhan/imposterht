@@ -94,7 +94,7 @@ const JoinRoomScreen: React.FC = () => {
           </div>
 
           {/* Simplified Form - Only Name */}
-          <div className="flex-1 flex flex-col justify-center space-y-6 px-5 pb-48">
+          <div className="flex-1 flex flex-col justify-center space-y-6 px-5 pb-6">
             {/* Room Code Display */}
             <div className="card-game bg-gradient-to-br from-accent/20 to-primary/20 text-center">
               <p className="text-sm text-muted-foreground mb-2">كود الغرفة</p>
@@ -173,7 +173,7 @@ const JoinRoomScreen: React.FC = () => {
         </div>
 
         {/* Form */}
-        <div className="flex-1 flex flex-col justify-center space-y-6 px-5 pb-48">
+        <div className="flex-1 flex flex-col justify-center space-y-6 px-5 pb-6">
           {/* Room Code Input */}
           <div className="card-game">
             <label className="block text-sm font-medium mb-3 text-center">كود الغرفة</label>
