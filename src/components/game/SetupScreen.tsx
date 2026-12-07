@@ -380,7 +380,7 @@ const SetupScreen: React.FC = () => {
       </div>
       
       {/* Sticky Start Button */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 bg-background/95 backdrop-blur-md border-t border-border p-4 space-y-3 max-w-md mx-auto">
+      <div className="fixed bottom-0 left-0 right-0 z-30 bg-background/95 backdrop-blur-md border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-3 max-w-md mx-auto">
         <button
           onClick={handleStart}
           className="w-full btn-primary-game text-xl"

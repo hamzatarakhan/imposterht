@@ -1,6 +1,7 @@
 import React from 'react';
 import { useGame } from '@/context/GameContext';
 import { useSettings } from '@/context/SettingsContext';
+import { useFitScreen } from '@/hooks/useFitScreen';
 import { ArrowRight, Users, Eye, MessageCircle, Vote, Trophy } from 'lucide-react';
 
 const steps = [
@@ -34,6 +35,7 @@ const steps = [
 const HowToPlayScreen: React.FC = () => {
   const { setScreen } = useGame();
   const { playSound, vibrate } = useSettings();
+  const rootRef = useFitScreen();
 
   const handleBack = () => {
     playSound('click');
@@ -48,12 +50,13 @@ const HowToPlayScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col relative">
+    // Fits the screen like the home page: no scroll, shrinks a little on short phones
+    <div ref={rootRef} className="min-h-screen flex flex-col relative">
       {/* Background */}
       <div className="absolute inset-0 bg-gradient-to-b from-background to-card/30" />
-      
-      {/* Header - Sticky */}
-      <div className="sticky top-0 z-20 bg-background/80 backdrop-blur-md px-6 py-4">
+
+      {/* Header */}
+      <div className="relative z-20 px-6 py-4">
         <div className="flex items-center gap-4">
           <button
             onClick={handleBack}
@@ -64,10 +67,10 @@ const HowToPlayScreen: React.FC = () => {
           <h1 className="text-2xl font-bold">طريقة اللعب</h1>
         </div>
       </div>
-      
-      {/* Content - Scrollable */}
-      <div className="relative z-10 flex-1 overflow-y-auto px-6 pb-28">
-        <div className="space-y-4">
+
+      {/* Content */}
+      <div className="relative z-10 flex-1 px-6">
+        <div className="space-y-3">
           {steps.map((step, index) => (
             <div
               key={index}
@@ -89,7 +92,7 @@ const HowToPlayScreen: React.FC = () => {
         </div>
         
         {/* Tips */}
-        <div className="mt-8 card-game bg-primary/10 border-primary/30">
+        <div className="mt-4 card-game bg-primary/10 border-primary/30">
           <h3 className="font-bold mb-3 flex items-center gap-2">
             <span>💡</span> نصائح للإمبوستر
           </h3>
@@ -102,8 +105,8 @@ const HowToPlayScreen: React.FC = () => {
         </div>
       </div>
       
-      {/* Start Button - Fixed */}
-      <div className="fixed bottom-0 inset-x-0 z-30 bg-background/95 backdrop-blur-md border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      {/* Start Button */}
+      <div className="relative z-30 px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <button
           onClick={handleStartGame}
           className="w-full btn-primary-game"
