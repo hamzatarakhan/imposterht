@@ -1,5 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
-import { MafiaPlayer, Ranking, ROLE_INFO, winPoints } from '@/lib/mafia';
+import { MafiaPlayer, Ranking, ROLE_INFO, pointsOf, tally } from '@/lib/mafia';
 
 /** Adds one finished game for a group. Fails quietly (the local ranking still counts it). */
 export async function pushResult(group: string, players: MafiaPlayer[], win: 'mafia' | 'town') {
@@ -32,9 +32,16 @@ export async function fetchRanking(group: string): Promise<Ranking | null> {
   if (error || !data) return null;
   const r: Ranking = {};
   for (const row of data) {
-    const cur = r[row.player_name] ?? { wins: 0, games: 0, points: 0 };
-    const pts = row.won ? winPoints(row.winner === 'mafia' ? 'mafia' : 'town') : 0;
-    r[row.player_name] = { wins: cur.wins + (row.won ? 1 : 0), games: cur.games + 1, points: (cur.points ?? 0) + pts };
+    const cur = r[row.player_name];
+    const win = row.winner === 'mafia' || row.winner === 'town' ? row.winner : null;
+    if (win) {
+      // The player's team: the winner if they won, the other side if they lost.
+      r[row.player_name] = tally(cur, row.won ? win : win === 'mafia' ? 'town' : 'mafia', win);
+    } else {
+      // Rows from before the winner column: no team known, a win counts 1 point.
+      const c = cur ?? { wins: 0, games: 0 };
+      r[row.player_name] = { ...c, wins: c.wins + (row.won ? 1 : 0), games: c.games + 1, points: pointsOf(c) + (row.won ? 1 : 0) };
+    }
   }
   return r;
 }

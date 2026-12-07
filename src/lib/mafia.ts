@@ -217,21 +217,32 @@ export function mafiaReducer(s: MafiaState, a: MafiaAction): MafiaState {
 
 // ---------- ranking across games (kept on the room creator's phone) ----------
 
-// points is optional: rankings saved before points existed only have wins (1 point each).
-export type Ranking = Record<string, { wins: number; games: number; points?: number }>;
+type Team = 'mafia' | 'town';
+/** Per player. points and the per-team split are optional: rankings saved before them only have wins (1 point each). */
+export interface RankEntry { wins: number; games: number; points?: number; by?: Record<Team, { wins: number; games: number }> }
+export type Ranking = Record<string, RankEntry>;
 
 /** The mafia are few and win less often, so their win is worth more. */
-export const winPoints = (win: 'mafia' | 'town') => (win === 'mafia' ? 2 : 1);
-export const pointsOf = (e: Ranking[string]) => e.points ?? e.wins;
+export const winPoints = (win: Team) => (win === 'mafia' ? 2 : 1);
+export const pointsOf = (e: RankEntry) => e.points ?? e.wins;
+
+/** One more game for a player who played on `team` in a game `win` won. */
+export function tally(cur: RankEntry | undefined, team: Team, win: Team): RankEntry {
+  const c = cur ?? { wins: 0, games: 0 };
+  const won = team === win;
+  const by = c.by ?? { mafia: { wins: 0, games: 0 }, town: { wins: 0, games: 0 } };
+  return {
+    wins: c.wins + (won ? 1 : 0),
+    games: c.games + 1,
+    points: pointsOf(c) + (won ? winPoints(win) : 0),
+    by: { ...by, [team]: { wins: by[team].wins + (won ? 1 : 0), games: by[team].games + 1 } },
+  };
+}
 
 /** Adds one finished game: every player gets a game, the winning team's players get a win and its points. */
-export function addResult(r: Ranking, players: MafiaPlayer[], win: 'mafia' | 'town'): Ranking {
+export function addResult(r: Ranking, players: MafiaPlayer[], win: Team): Ranking {
   const next = { ...r };
-  for (const p of players) {
-    const cur = next[p.name] ?? { wins: 0, games: 0 };
-    const won = ROLE_INFO[p.role].team === win;
-    next[p.name] = { wins: cur.wins + (won ? 1 : 0), games: cur.games + 1, points: pointsOf(cur) + (won ? winPoints(win) : 0) };
-  }
+  for (const p of players) next[p.name] = tally(next[p.name], ROLE_INFO[p.role].team, win);
   return next;
 }
 

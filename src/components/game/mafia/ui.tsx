@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ArrowRight, Minus, Plus } from 'lucide-react';
 import { useSettings } from '@/context/SettingsContext';
 import {
-  MafiaPlayer, MafiaRole, MafiaState, MafiaAction, Ranking, ROLE_INFO, STEP_INFO, isMafia, nightSteps, addResult, rankOrder, pointsOf, buildRoles, maxMafia, MAFIA_SPECIALS, TOWN_SPECIALS, NO_SHOT,
+  MafiaPlayer, MafiaRole, MafiaState, MafiaAction, Ranking, ROLE_INFO, STEP_INFO, isMafia, nightSteps, addResult, rankOrder, pointsOf, winPoints, buildRoles, maxMafia, MAFIA_SPECIALS, TOWN_SPECIALS, NO_SHOT,
 } from '@/lib/mafia';
 import { fetchHistory, fetchRanking, GameRecord, pushResult } from '@/services/mafiaRankingService';
 import { hasArabicVoice, unlockSpeech } from './autoNarrator';
@@ -323,11 +323,21 @@ export const RankingView: React.FC<{ ranking?: Ranking; onReset?: () => void; gr
         {onReset && <button onClick={() => { if (confirm('أكيد بدك تصفّر الترتيب؟')) onReset(); }} className="text-xs text-muted-foreground underline">صفّر</button>}
       </div>
       {rows.map(([name, e], i) => (
-        <div key={name} className="flex items-center gap-2 text-sm">
-          <span className="w-6 text-center">{MEDALS[i] ?? i + 1}</span>
-          <span className="font-bold flex-1">{name}</span>
-          <span className="font-black text-primary">{pointsOf(e)} نقطة</span>
-          <span className="text-muted-foreground text-xs">{e.wins} فوز من {e.games}</span>
+        <div key={name} className="text-sm">
+          <div className="flex items-center gap-2">
+            <span className="w-6 text-center">{MEDALS[i] ?? i + 1}</span>
+            <span className="font-bold flex-1">{name}</span>
+            <span className="font-black text-primary">{pointsOf(e)} نقطة</span>
+            <span className="text-muted-foreground text-xs">{e.wins} فوز من {e.games}</span>
+          </div>
+          {e.by && (
+            <p className="text-[11px] text-muted-foreground pr-8">
+              {([['mafia', '🔪 مافيا'], ['town', '🏘️ مواطن']] as const)
+                .filter(([t]) => e.by![t].games > 0)
+                .map(([t, label]) => `${label}: فاز ${e.by![t].wins} من ${e.by![t].games} (+${e.by![t].wins * winPoints(t)})`)
+                .join('  ·  ')}
+            </p>
+          )}
         </div>
       ))}
       <p className="text-[11px] text-muted-foreground">فوز المافيا = 2 نقاط · فوز البلد = نقطة</p>

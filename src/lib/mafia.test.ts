@@ -142,11 +142,14 @@ describe('cards-only games and ranking', () => {
     let r = addResult({}, players, 'town');
     r = addResult(r, players, 'mafia');
     // mafia win = 2 points, town win = 1
-    expect(r).toEqual({ p0: { wins: 1, games: 2, points: 2 }, p1: { wins: 1, games: 2, points: 1 }, p2: { wins: 1, games: 2, points: 1 } });
+    expect(r).toMatchObject({ p0: { wins: 1, games: 2, points: 2 }, p1: { wins: 1, games: 2, points: 1 }, p2: { wins: 1, games: 2, points: 1 } });
+    // details: what each player got on which team
+    expect(r.p0.by).toEqual({ mafia: { wins: 1, games: 2 }, town: { wins: 0, games: 0 } });
+    expect(r.p1.by).toEqual({ mafia: { wins: 0, games: 0 }, town: { wins: 1, games: 2 } });
     r = addResult(r, players, 'town');
     expect(rankOrder(r)[0][0]).toBe('p0'); // all on 2 points in 3 games: order kept
     r = addResult(r, players, 'mafia');
-    expect(rankOrder(r)[0]).toEqual(['p0', { wins: 2, games: 4, points: 4 }]); // two mafia wins beat two town wins
+    expect(rankOrder(r)[0]).toMatchObject(['p0', { wins: 2, games: 4, points: 4 }]); // two mafia wins beat two town wins
     expect(addResult({ old: { wins: 3, games: 4 } }, [{ ...players[0], name: 'old' }], 'mafia').old.points).toBe(5); // old saves: wins count as points
   });
 });
