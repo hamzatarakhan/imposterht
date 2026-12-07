@@ -132,23 +132,23 @@ const OnlineVotingScreen: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col p-6 pt-0 relative">
+    <div className="min-h-screen flex flex-col px-5 pb-6 relative">
       {/* Background */}
       <div className="absolute inset-0 bg-gradient-to-b from-background to-card/30" />
       <div className="absolute top-1/4 right-10 w-32 h-32 bg-imposter/10 rounded-full blur-3xl" />
       
       <div className="relative z-10 flex-1 flex flex-col">
         {/* Header */}
-        <div className="sticky top-0 z-20 bg-background/80 backdrop-blur-md -mx-6 px-6 py-4 mb-2">
-          <div className="flex items-center gap-4">
+        <div className="screen-header -mx-5 px-5 mb-3">
+          <div className="flex items-center gap-3">
             <button
               onClick={handleBack}
-              className="p-3 rounded-2xl bg-secondary/50 hover:bg-secondary transition-colors"
+              className="icon-btn"
             >
-              <ArrowRight size={24} />
+              <ArrowRight size={20} />
             </button>
             <div>
-              <h1 className="text-2xl font-bold">التصويت 🗳️</h1>
+              <h1 className="screen-title">التصويت</h1>
               <p className="text-sm text-muted-foreground">
                 مين تعتقد إنه الإمبوستر؟
               </p>

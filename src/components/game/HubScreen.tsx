@@ -7,7 +7,6 @@ import { Settings, QrCode, Users, FolderOpen, Download, Plus, X, Trash2, Smartph
 import { useSavedPlayers } from "@/hooks/useSavedPlayers";
 import { usePWAInstall } from "@/hooks/usePWAInstall";
 import { useSavedGroups } from "@/hooks/useSavedGroups";
-import { useFitScreen } from "@/hooks/useFitScreen";
 import { AVATAR_OPTIONS } from "@/context/GameContext";
 import QRCodeModal from "./QRCodeModal";
 import VideoTutorialModal from "./VideoTutorialModal";
@@ -162,7 +161,25 @@ const HubScreen: React.FC = () => {
   const [showInstallSteps, setShowInstallSteps] = React.useState(false);
   // Opened from the home-screen icon: no need to explain how to install
   const installed = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
-  const rootRef = useFitScreen();
+  // Like a native home screen: never scroll. If the page is taller than this phone's screen, shrink it just enough to fit.
+  const rootRef = useRef<HTMLDivElement>(null);
+  React.useLayoutEffect(() => {
+    const fit = () => {
+      const el = rootRef.current;
+      const box = document.getElementById("app-scroll");
+      if (!el || !box) return;
+      el.style.zoom = "1";
+      el.style.minHeight = "0";
+      const need = el.scrollHeight;
+      const avail = box.clientHeight;
+      const z = need > avail ? Math.max(0.75, (avail - 2) / need) : 1;
+      el.style.zoom = String(z);
+      el.style.minHeight = `${Math.floor((avail - 1) / z)}px`; // -1px: rounding must never leave a scroll
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
   const [showGroupsModal, setShowGroupsModal] = React.useState(false);
   const [newPlayerName, setNewPlayerName] = React.useState("");
   const [newPlayerAvatar, setNewPlayerAvatar] = React.useState("👤");
@@ -241,24 +258,35 @@ const HubScreen: React.FC = () => {
   };
 
   return (
-    <div ref={rootRef} className="min-h-screen flex flex-col px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] relative">
+    <div ref={rootRef} className="min-h-screen flex flex-col px-6 pt-4 pb-[max(1rem,var(--safe-b))] relative">
       {/* Background effects */}
-      <div className="absolute inset-0 bg-gradient-to-br from-background via-card/50 to-background" />
+      {/* Fades back to the plain background at the bottom edge, so it meets the screen bottom without a seam */}
+      <div className="absolute inset-0 bg-gradient-to-b from-background via-card/50 to-background" />
       <div className="absolute top-20 left-10 w-32 h-32 bg-primary/10 rounded-full blur-3xl" />
       <div className="absolute bottom-40 right-10 w-40 h-40 bg-accent/10 rounded-full blur-3xl" />
 
-      {/* Header Icons */}
-      <div className="relative z-10 flex justify-between">
-        <div className="flex gap-2">
+      {/* Header: title first (top-right in RTL), actions grouped on the other side */}
+      <div className="relative z-10 w-full max-w-sm mx-auto flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-3xl font-black text-gradient leading-tight">فعاليات</h1>
+          <p className="text-xs text-muted-foreground mt-0.5">اختار اللعبة اللي ببالك ويلا نغيّر جو</p>
+        </div>
+        <div className="flex gap-2 shrink-0">
           <button
             onClick={() => {
               playSound("click");
               vibrate(30);
-              setScreen("settings");
+              setShowGroupsModal(true);
             }}
-            className="p-3 rounded-2xl bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors"
+            className="relative p-2.5 rounded-xl bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors"
+            aria-label="الأسماء والمجموعات"
           >
-            <Settings size={24} />
+            <Users size={20} />
+            {(savedPlayers.length > 0 || groups.length > 0) && (
+              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center">
+                {savedPlayers.length + groups.length}
+              </span>
+            )}
           </button>
           <button
             onClick={() => {
@@ -266,27 +294,21 @@ const HubScreen: React.FC = () => {
               vibrate(30);
               setShowQRModal(true);
             }}
-            className="p-3 rounded-2xl bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors"
+            className="relative p-2.5 rounded-xl bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors"
+            aria-label="رمز QR"
           >
-            <QrCode size={24} />
+            <QrCode size={20} />
           </button>
-        </div>
-        <div className="flex gap-2">
           <button
             onClick={() => {
               playSound("click");
               vibrate(30);
-              setShowGroupsModal(true);
+              setScreen("settings");
             }}
-            className="relative p-3 rounded-2xl bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors"
-            aria-label="الأسماء والمجموعات"
+            className="relative p-2.5 rounded-xl bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors"
+            aria-label="الإعدادات"
           >
-            <Users size={24} />
-            {(savedPlayers.length > 0 || groups.length > 0) && (
-              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center">
-                {savedPlayers.length + groups.length}
-              </span>
-            )}
+            <Settings size={20} />
           </button>
         </div>
       </div>
@@ -413,18 +435,9 @@ const HubScreen: React.FC = () => {
       </Dialog>
 
       {/* Main Content */}
-      <div className="relative z-10 flex-1 flex flex-col items-center justify-center">
-        {/* Logo */}
-        <div className="text-center mb-4 short:mb-2">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-secondary/40 border border-border/40 backdrop-blur-sm mb-3 short:mb-0">
-            <span className="text-2xl">🎮</span>
-            <h1 className="text-xl font-black text-gradient">فعاليات</h1>
-          </div>
-          <p className="text-xs text-muted-foreground short:hidden">اختار اللعبة اللي ببالك ويلا نغيّر جو</p>
-        </div>
-
+      <div className="relative z-10 flex-1 w-full max-w-sm mx-auto flex flex-col gap-3 pt-5 short:pt-4">
         {/* Games: 2×2 so all four cards are equal */}
-        <div className="w-full max-w-sm grid grid-cols-2 auto-rows-fr gap-3 mb-4 short:mb-3">
+        <div className="flex-1 max-h-[34rem] grid grid-cols-2 grid-rows-2 gap-3">
           {games.map((game) => (
             <div
               key={game.id}
@@ -444,14 +457,14 @@ const HubScreen: React.FC = () => {
                     setScreen("home");
                   }
                 }}
-                className="flex-1 flex flex-col items-center gap-1.5 pt-5 pb-3 short:pt-3 short:pb-2 px-3 active:scale-95 transition-transform duration-200"
+                className="flex-1 flex flex-col items-center justify-center gap-1.5 pt-4 pb-2 px-3 active:scale-95 transition-transform duration-200"
               >
-                <span className="text-4xl mb-1 short:text-3xl short:mb-0">{game.icon}</span>
-                <span className="text-base font-black text-foreground">{game.name}</span>
-                <span className="text-[11px] text-muted-foreground text-center leading-snug short:hidden">
+                <span className="text-[2.75rem] leading-none mb-1.5">{game.icon}</span>
+                <span className="text-lg font-black text-foreground">{game.name}</span>
+                <span className="text-[11px] text-muted-foreground text-center leading-snug">
                   {game.description}
                 </span>
-                <span className="mt-auto pt-1.5 inline-flex items-center gap-1 text-[10px] font-bold text-muted-foreground/90">
+                <span className="pt-1 inline-flex items-center gap-1 text-[10px] font-bold text-muted-foreground/90">
                   <Users size={11} />
                   {CARD_TAGS[game.id]}
                 </span>
@@ -462,7 +475,7 @@ const HubScreen: React.FC = () => {
                   vibrate(20);
                   setInfoGameId(game.id);
                 }}
-                className="mx-2.5 mb-2.5 py-2 short:py-1.5 short:mb-2 rounded-xl bg-card/60 hover:bg-card/90 active:bg-card border border-border/40 text-[11px] font-bold text-foreground flex items-center justify-center gap-1 transition-colors"
+                className="mx-2.5 mb-2.5 py-2 rounded-xl bg-card/60 hover:bg-card/90 active:bg-card border border-border/40 text-[11px] font-bold text-foreground flex items-center justify-center gap-1 transition-colors"
                 aria-label={`شرح لعبة ${game.name}`}
               >
                 <Info size={11} className={game.accent} />
@@ -587,7 +600,7 @@ const HubScreen: React.FC = () => {
         </Dialog>
 
         {/* Utility Buttons */}
-        <div className="w-full max-w-sm space-y-3">
+        <div className="w-full space-y-3">
           {/* Owner contact - subtle */}
           <div className="w-full rounded-2xl bg-card/40 backdrop-blur-sm border border-border/40 p-3 flex items-center gap-3">
             <div className="shrink-0 w-9 h-9 rounded-xl bg-primary/15 flex items-center justify-center text-base">
@@ -640,7 +653,7 @@ const HubScreen: React.FC = () => {
       </div>
 
       {/* Footer */}
-      <div className="relative z-10 flex flex-col short:flex-row short:justify-center items-center pt-2 gap-2 short:gap-3">
+      <div className="relative z-10 w-full max-w-sm mx-auto flex justify-between items-center pt-4">
         <p className="text-[11px] text-muted-foreground/80 tracking-wide">
           Powered by <span className="text-primary font-bold">Hamza Tarkhan</span>
         </p>

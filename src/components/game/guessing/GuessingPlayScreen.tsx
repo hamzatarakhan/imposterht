@@ -16,7 +16,7 @@ const GuessingPlayScreen: React.FC = () => {
       <div className="absolute inset-0 bg-gradient-to-br from-background via-card/30 to-background" />
 
       <button onClick={() => { playSound('click'); vibrate(30); resetGame(); setMainScreen('hub'); }}
-        className="absolute top-4 right-4 z-20 p-2 rounded-xl bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors">
+        className="icon-btn absolute top-4 right-4 z-20">
         <ArrowRight size={20} />
       </button>
 
@@ -59,7 +59,7 @@ const GuessingPlayScreen: React.FC = () => {
             <button
               key={player.id}
               onClick={() => { playSound('win'); vibrate([50, 30, 50]); markWinner(player.id); }}
-              className={`w-full py-4 px-6 rounded-2xl font-bold text-lg flex items-center justify-center gap-3 transition-all active:scale-95 ${
+              className={`w-full py-4 px-5 rounded-2xl font-bold text-lg flex items-center justify-center gap-3 transition-all active:scale-95 ${
                 player.id === 1
                   ? 'bg-gradient-to-r from-blue-500/20 to-blue-600/20 border-2 border-blue-500/40 text-foreground hover:border-blue-500'
                   : 'bg-gradient-to-r from-red-500/20 to-red-600/20 border-2 border-red-500/40 text-foreground hover:border-red-500'

@@ -78,23 +78,23 @@ const JoinRoomScreen: React.FC = () => {
         
         <div className="relative z-10 flex-1 flex flex-col">
           {/* Header */}
-          <div className="sticky top-0 z-20 bg-background/80 backdrop-blur-md px-6 py-4">
-            <div className="flex items-center gap-4">
+          <div className="screen-header px-5">
+            <div className="flex items-center gap-3">
               <button
                 onClick={handleBack}
-                className="p-3 rounded-2xl bg-secondary/50 hover:bg-secondary transition-colors"
+                className="icon-btn"
               >
-                <ArrowRight size={24} />
+                <ArrowRight size={20} />
               </button>
               <div>
-                <h1 className="text-2xl font-bold">🎉 تمت دعوتك!</h1>
+                <h1 className="screen-title">تمت دعوتك!</h1>
                 <p className="text-sm text-muted-foreground">أدخل اسمك للانضمام للغرفة</p>
               </div>
             </div>
           </div>
 
           {/* Simplified Form - Only Name */}
-          <div className="flex-1 flex flex-col justify-center space-y-6 px-6 pb-48">
+          <div className="flex-1 flex flex-col justify-center space-y-6 px-5 pb-48">
             {/* Room Code Display */}
             <div className="card-game bg-gradient-to-br from-accent/20 to-primary/20 text-center">
               <p className="text-sm text-muted-foreground mb-2">كود الغرفة</p>
@@ -122,7 +122,7 @@ const JoinRoomScreen: React.FC = () => {
           </div>
 
           {/* Sticky Join Button */}
-          <div className="fixed bottom-0 inset-x-0 z-30 bg-background/95 backdrop-blur-md border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <div className="bottom-bar">
             <div className="w-full max-w-md mx-auto">
               <button
                 onClick={handleJoin}
@@ -157,23 +157,23 @@ const JoinRoomScreen: React.FC = () => {
       
       <div className="relative z-10 flex-1 flex flex-col">
         {/* Header */}
-        <div className="sticky top-0 z-20 bg-background/80 backdrop-blur-md px-6 py-4">
-          <div className="flex items-center gap-4">
+        <div className="screen-header px-5">
+          <div className="flex items-center gap-3">
             <button
               onClick={handleBack}
-              className="p-3 rounded-2xl bg-secondary/50 hover:bg-secondary transition-colors"
+              className="icon-btn"
             >
-              <ArrowRight size={24} />
+              <ArrowRight size={20} />
             </button>
             <div>
-              <h1 className="text-2xl font-bold">انضم لغرفة 🎯</h1>
+              <h1 className="screen-title">انضم لغرفة</h1>
               <p className="text-sm text-muted-foreground">أدخل كود الغرفة للانضمام</p>
             </div>
           </div>
         </div>
 
         {/* Form */}
-        <div className="flex-1 flex flex-col justify-center space-y-6 px-6 pb-48">
+        <div className="flex-1 flex flex-col justify-center space-y-6 px-5 pb-48">
           {/* Room Code Input */}
           <div className="card-game">
             <label className="block text-sm font-medium mb-3 text-center">كود الغرفة</label>
@@ -207,7 +207,7 @@ const JoinRoomScreen: React.FC = () => {
         </div>
 
         {/* Sticky Buttons */}
-        <div className="fixed bottom-0 inset-x-0 z-30 bg-background/95 backdrop-blur-md border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="bottom-bar">
           <div className="w-full max-w-md mx-auto space-y-2">
             <div className="flex gap-2">
               <button

@@ -54,22 +54,22 @@ const HowToPlayScreen: React.FC = () => {
     <div ref={rootRef} className="min-h-screen flex flex-col relative">
       {/* Background */}
       <div className="absolute inset-0 bg-gradient-to-b from-background to-card/30" />
-
-      {/* Header */}
-      <div className="relative z-20 px-6 py-4">
-        <div className="flex items-center gap-4">
+      
+      {/* Header - Sticky */}
+      <div className="screen-header px-5">
+        <div className="flex items-center gap-3">
           <button
             onClick={handleBack}
-            className="p-3 rounded-2xl bg-secondary/50 hover:bg-secondary transition-colors"
+            className="icon-btn"
           >
-            <ArrowRight size={24} />
+            <ArrowRight size={20} />
           </button>
-          <h1 className="text-2xl font-bold">طريقة اللعب</h1>
+          <h1 className="screen-title">طريقة اللعب</h1>
         </div>
       </div>
-
+      
       {/* Content */}
-      <div className="relative z-10 flex-1 px-6">
+      <div className="relative z-10 flex-1 px-5 pt-4">
         <div className="space-y-3">
           {steps.map((step, index) => (
             <div
@@ -105,8 +105,8 @@ const HowToPlayScreen: React.FC = () => {
         </div>
       </div>
       
-      {/* Start Button */}
-      <div className="relative z-30 px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      {/* Start Button: in the page under the content, so the fixed bar never hides anything */}
+      <div className="relative z-30 px-5 pt-3 pb-[max(1rem,var(--safe-b))]">
         <button
           onClick={handleStartGame}
           className="w-full btn-primary-game"

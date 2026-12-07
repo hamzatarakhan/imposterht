@@ -137,10 +137,10 @@ const CountriesAdminScreen: React.FC = () => {
       <div className="relative z-10 flex-1 flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between mb-3">
-          <button onClick={() => setShowLeaveDialog(true)} className="p-2 rounded-xl bg-secondary/50 text-muted-foreground">
+          <button onClick={() => setShowLeaveDialog(true)} className="icon-btn">
             <LogOut size={20} />
           </button>
-          <h1 className="text-lg font-black text-foreground">👑 لوحة التحكم</h1>
+          <h1 className="screen-title">لوحة التحكم</h1>
           <div className="w-9" />
         </div>
 

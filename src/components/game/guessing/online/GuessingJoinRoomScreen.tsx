@@ -26,12 +26,12 @@ const GuessingJoinRoomScreen: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col relative">
-      <div className="sticky top-0 z-20 bg-background/80 backdrop-blur-md p-4 flex items-center gap-3">
+      <div className="screen-header px-5 flex items-center gap-3">
         <button onClick={() => { playSound('click'); setScreen('guessingCreateRoom'); }}
-          className="p-2 rounded-xl bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors">
+          className="icon-btn">
           <ArrowRight size={20} />
         </button>
-        <h1 className="text-xl font-black">🔗 انضمام لغرفة تخمين</h1>
+        <h1 className="screen-title">انضمام لغرفة تخمين</h1>
       </div>
 
       <div className="flex-1 flex flex-col items-center justify-center p-6 space-y-6">

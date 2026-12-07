@@ -21,7 +21,7 @@ const GuessingShowWordScreen: React.FC = () => {
       <div className="absolute inset-0 bg-gradient-to-br from-background via-card/30 to-background" />
 
       <button onClick={() => { playSound('click'); vibrate(30); resetGame(); setMainScreen('hub'); }}
-        className="absolute top-4 right-4 z-20 p-2 rounded-xl bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors">
+        className="icon-btn absolute top-4 right-4 z-20">
         <ArrowRight size={20} />
       </button>
 
@@ -30,7 +30,7 @@ const GuessingShowWordScreen: React.FC = () => {
           <div className="text-4xl mb-3">{currentPlayer.avatar}</div>
           <p className="text-sm text-muted-foreground mb-2">{currentPlayer.name}، كلمتك هي:</p>
           <WordImage word={myWord} size="lg" />
-          <div className="text-4xl font-black text-primary mb-4 animate-reveal py-4 px-6 bg-primary/10 rounded-2xl">
+          <div className="text-4xl font-black text-primary mb-4 animate-reveal py-4 px-5 bg-primary/10 rounded-2xl">
             {myWord}
           </div>
           <p className="text-sm text-muted-foreground mb-6 leading-relaxed">

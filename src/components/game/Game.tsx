@@ -33,38 +33,50 @@ const GameContent: React.FC = () => {
   const { screen: guessingOnlineScreen } = useOnlineGuessing();
   const { screen: countriesScreen, pendingJoinCode: countriesPendingJoin } = useCountries();
 
+  // Like a native push: every screen change starts at the top and fades in (no remount, so game state is untouched)
+  const navKey = [screen, onlineScreen, guessingOnlineScreen, countriesScreen].join("|");
+  const wrapRef = React.useRef<HTMLDivElement>(null);
+  React.useLayoutEffect(() => {
+    document.getElementById("app-scroll")?.scrollTo(0, 0);
+    const el = wrapRef.current;
+    if (!el) return;
+    el.classList.remove("screen-enter");
+    void el.offsetWidth; // restart the animation
+    el.classList.add("screen-enter");
+  }, [navKey]);
+
   // Imposter online flow
   if (pendingJoinCode || onlineScreen === 'joinRoom') {
-    return <div className="max-w-md mx-auto min-h-screen bg-background relative"><OnlineGame /></div>;
+    return <div ref={wrapRef} className="max-w-md mx-auto min-h-screen bg-background relative"><OnlineGame /></div>;
   }
   if (onlineScreen !== 'modeSelect') {
-    return <div className="max-w-md mx-auto min-h-screen bg-background relative"><OnlineGame /></div>;
+    return <div ref={wrapRef} className="max-w-md mx-auto min-h-screen bg-background relative"><OnlineGame /></div>;
   }
 
   // Guessing online flow
   const activeGuessingScreens = ['guessingCreateRoom', 'guessingJoinRoom', 'guessingLobby', 'guessingOnlineShowWord', 'guessingOnlinePlay', 'guessingOnlineRoundResult', 'guessingOnlineFinalResult', 'guessingSpectator'];
   if (activeGuessingScreens.includes(guessingOnlineScreen)) {
-    return <div className="max-w-md mx-auto min-h-screen bg-background relative"><OnlineGuessingGame /></div>;
+    return <div ref={wrapRef} className="max-w-md mx-auto min-h-screen bg-background relative"><OnlineGuessingGame /></div>;
   }
 
   // Countries flow
   const activeCountriesScreens = ['countriesJoinRoom', 'countriesAdmin', 'countriesSpectator'];
   if (countriesPendingJoin || activeCountriesScreens.includes(countriesScreen)) {
-    return <div className="max-w-md mx-auto min-h-screen bg-background relative"><CountriesGame /></div>;
+    return <div ref={wrapRef} className="max-w-md mx-auto min-h-screen bg-background relative"><CountriesGame /></div>;
   }
 
   // Guessing local flow
   const activeGuessingLocalScreens = ['guessingSetup', 'guessingPassPhone', 'guessingShowWord', 'guessingPlay', 'guessingRoundResult', 'guessingFinalResult'];
   if (activeGuessingLocalScreens.includes(screen)) {
-    return <div className="max-w-md mx-auto min-h-screen bg-background relative"><GuessingGame /></div>;
+    return <div ref={wrapRef} className="max-w-md mx-auto min-h-screen bg-background relative"><GuessingGame /></div>;
   }
 
   if (screen === 'mafia') {
-    return <div className="max-w-md mx-auto min-h-screen bg-background relative"><MafiaGame /></div>;
+    return <div ref={wrapRef} className="max-w-md mx-auto min-h-screen bg-background relative"><MafiaGame /></div>;
   }
 
   if (screen === 'modeSelect') {
-    return <div className="max-w-md mx-auto min-h-screen bg-background relative"><ModeSelectScreen /></div>;
+    return <div ref={wrapRef} className="max-w-md mx-auto min-h-screen bg-background relative"><ModeSelectScreen /></div>;
   }
 
   const screens = {
@@ -86,7 +98,7 @@ const GameContent: React.FC = () => {
   };
 
   const CurrentScreen = screens[screen];
-  return <div className="max-w-md mx-auto min-h-screen bg-background relative"><CurrentScreen /></div>;
+  return <div ref={wrapRef} className="max-w-md mx-auto min-h-screen bg-background relative"><CurrentScreen /></div>;
 };
 
 const Game: React.FC = () => (

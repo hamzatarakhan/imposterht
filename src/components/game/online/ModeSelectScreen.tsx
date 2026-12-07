@@ -28,7 +28,7 @@ const ModeSelectScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col p-6 pt-0 relative">
+    <div className="min-h-screen flex flex-col px-5 pb-6 relative">
       {/* Background */}
       <div className="absolute inset-0 bg-gradient-to-br from-background via-card/50 to-background" />
       <div className="absolute top-1/4 right-10 w-48 h-48 bg-primary/10 rounded-full blur-3xl" />
@@ -36,23 +36,23 @@ const ModeSelectScreen: React.FC = () => {
 
       <div className="relative z-10 flex-1 flex flex-col">
         {/* Header */}
-        <div className="sticky top-0 z-20 bg-background/80 backdrop-blur-md -mx-6 px-6 py-4 mb-4">
-          <div className="flex items-center gap-4">
+        <div className="screen-header -mx-5 px-5 mb-4">
+          <div className="flex items-center gap-3">
             <button
               onClick={handleBack}
-              className="p-3 rounded-2xl bg-secondary/50 hover:bg-secondary transition-colors"
+              className="icon-btn"
             >
-              <ArrowRight size={24} />
+              <ArrowRight size={20} />
             </button>
             <div>
-              <h1 className="text-2xl font-bold">اختر نوع اللعب 🎮</h1>
+              <h1 className="screen-title">اختر نوع اللعب</h1>
               <p className="text-sm text-muted-foreground">محلي أو أونلاين</p>
             </div>
           </div>
         </div>
 
         {/* Options */}
-        <div className="flex-1 flex flex-col justify-center gap-6">
+        <div className="flex-1 flex flex-col gap-4 pt-2">
           {/* Local Play */}
           <button
             onClick={handleLocalPlay}
@@ -63,7 +63,7 @@ const ModeSelectScreen: React.FC = () => {
                 <Smartphone className="text-primary" size={32} />
               </div>
               <div className="text-right flex-1">
-                <h2 className="text-xl font-bold mb-1">📱 لعب محلي</h2>
+                <h2 className="text-xl font-bold mb-1">لعب محلي</h2>
                 <p className="text-muted-foreground text-sm">
                   جهاز واحد - مرّر الجوال بين اللاعبين
                 </p>
@@ -90,7 +90,7 @@ const ModeSelectScreen: React.FC = () => {
                 <Wifi className="text-accent" size={32} />
               </div>
               <div className="text-right flex-1">
-                <h2 className="text-xl font-bold mb-1">🌐 لعب أونلاين</h2>
+                <h2 className="text-xl font-bold mb-1">لعب أونلاين</h2>
                 <p className="text-muted-foreground text-sm">
                   كل واحد على جهازه - بكود الغرفة
                 </p>

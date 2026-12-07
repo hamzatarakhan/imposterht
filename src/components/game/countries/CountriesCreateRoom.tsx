@@ -24,9 +24,9 @@ const CountriesCreateRoom: React.FC = () => {
       <div className="relative z-10 w-full max-w-sm">
         <button
           onClick={() => { playSound('click'); vibrate(30); setScreen('countriesModeSelect'); }}
-          className="mb-8 p-2 rounded-xl bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors"
+          className="icon-btn mb-8"
         >
-          <ArrowRight size={24} />
+          <ArrowRight size={20} />
         </button>
 
         <div className="text-center mb-10">
@@ -38,7 +38,7 @@ const CountriesCreateRoom: React.FC = () => {
         <button
           onClick={handleCreate}
           disabled={loading}
-          className="w-full py-4 px-6 rounded-2xl bg-primary text-primary-foreground font-bold flex items-center justify-center gap-3 hover:opacity-90 transition-opacity disabled:opacity-50"
+          className="w-full py-4 px-5 rounded-2xl bg-primary text-primary-foreground font-bold flex items-center justify-center gap-3 hover:opacity-90 transition-opacity disabled:opacity-50"
         >
           {loading ? <Loader2 size={24} className="animate-spin" /> : '🚀'}
           {loading ? 'جاري الإنشاء...' : 'ابدأ الغرفة'}

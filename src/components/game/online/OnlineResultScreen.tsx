@@ -136,7 +136,7 @@ const OnlineResultScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col p-6 relative overflow-hidden">
+    <div className="min-h-screen flex flex-col px-5 py-6 relative overflow-hidden">
       {/* Background */}
       <div className={`absolute inset-0 ${
         room?.winner === 'players'

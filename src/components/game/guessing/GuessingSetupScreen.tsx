@@ -19,20 +19,20 @@ const GuessingSetupScreen: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col relative">
-      <div className="sticky top-0 z-20 bg-background/80 backdrop-blur-md p-4 flex items-center gap-3">
+      <div className="screen-header px-5 flex items-center gap-3">
         <button
           onClick={() => { playSound('click'); vibrate(30); setMainScreen('guessingModeSelect'); }}
-          className="p-2 rounded-xl bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors"
+          className="icon-btn"
         >
           <ArrowRight size={20} />
         </button>
         <div>
-          <h1 className="text-xl font-black">🤔 لعبة التخمين</h1>
+          <h1 className="screen-title">لعبة التخمين</h1>
           <p className="text-xs text-muted-foreground">مواجهة 1 ضد 1</p>
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 pb-32 space-y-5">
+      <div className="flex-1 overflow-y-auto px-5 py-4 pb-32 space-y-5">
         {/* Players */}
         <div className="card-game">
           <h2 className="font-bold mb-4 flex items-center gap-2">
@@ -120,7 +120,7 @@ const GuessingSetupScreen: React.FC = () => {
       </div>
 
       {/* Start Button */}
-      <div className="sticky bottom-0 p-4 bg-gradient-to-t from-background via-background to-transparent">
+      <div className="sticky bottom-0 px-5 pt-4 pb-[max(1rem,var(--safe-b))] bg-gradient-to-t from-background via-background to-transparent">
         <button
           onClick={() => { playSound('click'); vibrate(50); startGame(p1, p2); }}
           disabled={!canStart}

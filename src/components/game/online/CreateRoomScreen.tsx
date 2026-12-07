@@ -67,23 +67,23 @@ const CreateRoomScreen: React.FC = () => {
       
       <div className="relative z-10 flex-1 flex flex-col">
         {/* Header */}
-        <div className="sticky top-0 z-20 bg-background/80 backdrop-blur-md px-6 py-4">
-          <div className="flex items-center gap-4">
+        <div className="screen-header px-5">
+          <div className="flex items-center gap-3">
             <button
               onClick={handleBack}
-              className="p-3 rounded-2xl bg-secondary/50 hover:bg-secondary transition-colors"
+              className="icon-btn"
             >
-              <ArrowRight size={24} />
+              <ArrowRight size={20} />
             </button>
             <div>
-              <h1 className="text-2xl font-bold">إنشاء غرفة 🎮</h1>
+              <h1 className="screen-title">إنشاء غرفة</h1>
               <p className="text-sm text-muted-foreground">اعمل غرفة وشارك الكود</p>
             </div>
           </div>
         </div>
 
         {/* Form */}
-        <div className="flex-1 overflow-auto space-y-4 px-6 pb-56">
+        <div className="flex-1 overflow-auto space-y-4 px-5 pb-56 pt-4">
           {/* Name Input */}
           <div className="card-game">
             <label className="block text-sm font-medium mb-2">اسمك</label>
@@ -288,7 +288,7 @@ const CreateRoomScreen: React.FC = () => {
         </div>
 
         {/* Sticky Buttons */}
-        <div className="fixed bottom-0 left-0 right-0 z-30 bg-background/95 backdrop-blur-md border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="bottom-bar">
           <div className="w-full max-w-md mx-auto space-y-2">
             <div className="flex gap-2">
               <button

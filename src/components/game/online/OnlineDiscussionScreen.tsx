@@ -140,22 +140,22 @@ const OnlineDiscussionScreen: React.FC = () => {
   // UI without timer
   if (!room?.discussion_time_enabled) {
     return (
-      <div className="min-h-screen flex flex-col p-6 pt-0 relative">
+      <div className="min-h-screen flex flex-col px-5 pb-6 relative">
         <div className="absolute inset-0 bg-gradient-to-br from-background via-card/50 to-background" />
         <div className="absolute top-1/4 right-10 w-48 h-48 bg-accent/10 rounded-full blur-3xl" />
         
         <div className="relative z-10 flex-1 flex flex-col">
           {/* Header with back button */}
-          <div className="sticky top-0 z-20 bg-background/80 backdrop-blur-md -mx-6 px-6 py-4 mb-2">
-            <div className="flex items-center gap-4">
+          <div className="screen-header -mx-5 px-5 mb-3">
+            <div className="flex items-center gap-3">
               <button
                 onClick={handleBack}
-                className="p-3 rounded-2xl bg-secondary/50 hover:bg-secondary transition-colors"
+                className="icon-btn"
               >
-                <ArrowRight size={24} />
+                <ArrowRight size={20} />
               </button>
               <div>
-                <h1 className="text-2xl font-bold">نقاش حر 🗣️</h1>
+                <h1 className="screen-title">نقاش حر</h1>
                 <p className="text-sm text-muted-foreground">
                   ناقشوا واكتشفوا الإمبوستر
                 </p>
@@ -236,7 +236,7 @@ const OnlineDiscussionScreen: React.FC = () => {
 
   // UI with timer
   return (
-    <div className="min-h-screen flex flex-col p-6 pt-0 relative">
+    <div className="min-h-screen flex flex-col px-5 pb-6 relative">
       <div className="absolute inset-0 bg-gradient-to-br from-background via-card/50 to-background" />
       <div className="absolute top-1/4 right-10 w-48 h-48 bg-accent/10 rounded-full blur-3xl" />
       
@@ -247,16 +247,16 @@ const OnlineDiscussionScreen: React.FC = () => {
       
       <div className="relative z-10 flex-1 flex flex-col">
         {/* Header with back button */}
-        <div className="sticky top-0 z-20 bg-background/80 backdrop-blur-md -mx-6 px-6 py-4 mb-2">
-          <div className="flex items-center gap-4">
+        <div className="screen-header -mx-5 px-5 mb-3">
+          <div className="flex items-center gap-3">
             <button
               onClick={handleBack}
-              className="p-3 rounded-2xl bg-secondary/50 hover:bg-secondary transition-colors"
+              className="icon-btn"
             >
-              <ArrowRight size={24} />
+              <ArrowRight size={20} />
             </button>
             <div>
-              <h1 className="text-2xl font-bold">وقت النقاش 💬</h1>
+              <h1 className="screen-title">وقت النقاش</h1>
               <p className="text-sm text-muted-foreground">
                 ناقشوا واكتشفوا الإمبوستر
               </p>

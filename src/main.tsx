@@ -16,9 +16,14 @@ if ('serviceWorker' in navigator) {
 }
 
 // Phone: --app-h = the screen's real height under the status bar (see #root in index.css). Desktop frame keeps its CSS value.
+// iOS bug: some home-screen apps get a viewport a status bar shorter than the screen. Nothing can paint below it
+// (the home indicator sits in that dead strip), so drop the bottom inset there: html.ios-short → --safe-b: 0.
 const root = document.getElementById("root")!;
 const framed = window.matchMedia("(min-width: 768px) and (hover: hover)");
+const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 const setAppHeight = () => {
+  const screenH = window.innerWidth > window.innerHeight ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+  document.documentElement.classList.toggle("ios-short", standalone && screenH - window.innerHeight > 20);
   if (framed.matches) root.style.removeProperty("--app-h");
   else root.style.setProperty("--app-h", `${root.clientHeight - parseFloat(getComputedStyle(root).paddingTop)}px`);
 };

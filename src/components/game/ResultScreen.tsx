@@ -249,7 +249,7 @@ const ResultScreen: React.FC = () => {
       </div>
       
       {/* Actions - Fixed */}
-      <div className="fixed bottom-0 inset-x-0 z-30 bg-background/95 backdrop-blur-md border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-3">
+      <div className="bottom-bar space-y-3">
         <button
           onClick={handlePlayAgain}
           className="w-full btn-primary-game flex items-center justify-center gap-3"

@@ -36,7 +36,7 @@ const GuessingSpectatorScreen: React.FC = () => {
       {/* Header */}
       <div className="relative z-20 bg-background/80 backdrop-blur-md px-4 py-3 flex items-center gap-3">
         <button onClick={() => { playSound('click'); leaveRoom(); }}
-          className="p-2 rounded-xl bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors">
+          className="icon-btn">
           <ArrowRight size={20} />
         </button>
         <div className="flex-1">
@@ -146,7 +146,7 @@ const GuessingSpectatorScreen: React.FC = () => {
 
         <button onClick={() => { playSound('click'); leaveRoom(); }}
           className="w-full btn-secondary-game flex items-center justify-center gap-2">
-          <ArrowRight size={18} /> خروج
+          <ArrowRight size={20} /> خروج
         </button>
       </div>
     </div>

@@ -205,7 +205,7 @@ const OnlineShowRoleScreen: React.FC = () => {
                   <>
                     <div className="text-6xl mb-4">🎯</div>
                     <h2 className="text-2xl font-black text-primary mb-2">الكلمة السرية</h2>
-                    <div className="card-game bg-card/50 inline-block px-6 py-3">
+                    <div className="card-game bg-card/50 inline-block px-5 py-3">
                       <span className="text-3xl font-black text-gradient">
                         {secretWord}
                       </span>

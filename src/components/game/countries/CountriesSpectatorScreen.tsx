@@ -79,7 +79,7 @@ const CountriesSpectatorScreen: React.FC = () => {
         <div className="flex items-center justify-between mb-4">
           <button
             onClick={() => { playSound('click'); vibrate(30); setShowLeaveDialog(true); }}
-            className="p-2 rounded-xl bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors"
+            className="icon-btn"
             aria-label="مغادرة"
           >
             <LogOut size={20} />

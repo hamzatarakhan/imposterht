@@ -117,20 +117,20 @@ const SetupScreen: React.FC = () => {
       
       <div className="relative z-10 flex-1 flex flex-col">
         {/* Header - Sticky */}
-        <div className="sticky top-0 z-20 bg-background/80 backdrop-blur-md px-6 py-4">
-          <div className="flex items-center gap-4">
+        <div className="screen-header px-5">
+          <div className="flex items-center gap-3">
             <button
               onClick={handleBack}
-              className="p-3 rounded-2xl bg-secondary/50 hover:bg-secondary transition-colors"
+              className="icon-btn"
             >
-              <ArrowRight size={24} />
+              <ArrowRight size={20} />
             </button>
-            <h1 className="text-2xl font-bold">إعداد اللعبة</h1>
+            <h1 className="screen-title">إعداد اللعبة</h1>
           </div>
         </div>
         
         {/* Options */}
-        <div className="flex-1 overflow-auto px-6 pb-44 space-y-6">
+        <div className="flex-1 overflow-auto px-5 pb-44 space-y-4 pt-4">
         {/* Player Count */}
         <div className="card-game">
           <div className="flex items-center justify-between mb-3">
@@ -380,7 +380,7 @@ const SetupScreen: React.FC = () => {
       </div>
       
       {/* Sticky Start Button */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 bg-background/95 backdrop-blur-md border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-3 max-w-md mx-auto">
+      <div className="bottom-bar space-y-3">
         <button
           onClick={handleStart}
           className="w-full btn-primary-game text-xl"

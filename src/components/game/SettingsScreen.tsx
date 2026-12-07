@@ -39,108 +39,56 @@ const SettingsScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col p-6 pt-0 relative">
+    <div className="min-h-screen flex flex-col px-5 relative">
       {/* Background effects */}
       <div className="absolute inset-0 bg-gradient-to-br from-background via-card/50 to-background" />
       <div className="absolute top-20 left-10 w-32 h-32 bg-primary/10 rounded-full blur-3xl" />
       <div className="absolute bottom-40 right-10 w-40 h-40 bg-imposter/10 rounded-full blur-3xl" />
       
       {/* Header - Sticky */}
-      <div className="sticky top-0 z-20 bg-background/80 backdrop-blur-md -mx-6 px-6 py-4 mb-4">
-        <div className="flex items-center gap-4">
+      <div className="screen-header -mx-5 px-5 mb-4">
+        <div className="flex items-center gap-3">
           <button 
             onClick={() => {
               playSound('click');
               vibrate(30);
               setScreen('hub');
             }}
-            className="p-3 rounded-2xl bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors"
+            className="icon-btn"
           >
-            <ArrowRight size={24} />
+            <ArrowRight size={20} />
           </button>
-          <h1 className="text-2xl font-bold">الإعدادات</h1>
+          <h1 className="screen-title">الإعدادات</h1>
         </div>
       </div>
       
-      {/* Settings Options */}
-      <div className="relative z-10 flex-1 space-y-4">
-        {/* Sound Toggle */}
-        <div className="card-game p-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            {soundEnabled ? <Volume2 size={24} className="text-primary" /> : <VolumeX size={24} className="text-muted-foreground" />}
-            <div>
-              <p className="font-medium">المؤثرات الصوتية</p>
-              <p className="text-sm text-muted-foreground">تفعيل أصوات اللعبة</p>
-            </div>
-          </div>
-          <button
-            onClick={handleSoundToggle}
-            className={`w-14 h-8 rounded-full transition-colors relative ${
-              soundEnabled ? 'bg-primary' : 'bg-secondary'
-            }`}
-          >
-            <div 
-              className={`absolute top-1 w-6 h-6 rounded-full bg-white transition-all ${
-                soundEnabled ? 'left-1' : 'right-1'
-              }`}
-            />
-          </button>
+      {/* Settings: one grouped list, like iOS Settings */}
+      <div className="relative z-10 flex-1 space-y-6 pt-2">
+        <div className="rounded-2xl bg-card/60 border border-border/40 divide-y divide-border/40 overflow-hidden">
+          {[
+            { on: soundEnabled, toggle: handleSoundToggle, icon: soundEnabled ? Volume2 : VolumeX, title: "المؤثرات الصوتية", hint: "تفعيل أصوات اللعبة" },
+            { on: vibrationEnabled, toggle: handleVibrationToggle, icon: Vibrate, title: "الاهتزاز", hint: "اهتزاز عند الأحداث المهمة" },
+            { on: darkMode, toggle: handleDarkModeToggle, icon: darkMode ? Moon : Sun, title: "الوضع الداكن", hint: "تغيير مظهر التطبيق" },
+          ].map(({ on, toggle, icon: Icon, title, hint }) => (
+            <button key={title} onClick={toggle} role="switch" aria-checked={on} className="w-full flex items-center gap-3 px-4 py-3.5 text-right active:bg-secondary/60 transition-colors">
+              <span className="w-8 h-8 rounded-lg bg-primary/15 text-primary flex items-center justify-center shrink-0">
+                <Icon size={18} />
+              </span>
+              <span className="flex-1 min-w-0">
+                <span className="block font-bold text-foreground">{title}</span>
+                <span className="block text-xs text-muted-foreground mt-0.5">{hint}</span>
+              </span>
+              {/* Switch */}
+              <span className={`w-12 h-7 rounded-full relative shrink-0 transition-colors duration-200 ${on ? 'bg-primary' : 'bg-secondary'}`}>
+                <span className={`absolute top-0.5 w-6 h-6 rounded-full bg-white shadow transition-all duration-200 ease-out ${on ? 'left-0.5' : 'left-[calc(100%-1.625rem)]'}`} />
+              </span>
+            </button>
+          ))}
         </div>
 
-        {/* Vibration Toggle */}
-        <div className="card-game p-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Vibrate size={24} className={vibrationEnabled ? 'text-primary' : 'text-muted-foreground'} />
-            <div>
-              <p className="font-medium">الاهتزاز</p>
-              <p className="text-sm text-muted-foreground">اهتزاز عند الأحداث المهمة</p>
-            </div>
-          </div>
-          <button
-            onClick={handleVibrationToggle}
-            className={`w-14 h-8 rounded-full transition-colors relative ${
-              vibrationEnabled ? 'bg-primary' : 'bg-secondary'
-            }`}
-          >
-            <div 
-              className={`absolute top-1 w-6 h-6 rounded-full bg-white transition-all ${
-                vibrationEnabled ? 'left-1' : 'right-1'
-              }`}
-            />
-          </button>
-        </div>
-
-        {/* Dark Mode Toggle */}
-        <div className="card-game p-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            {darkMode ? <Moon size={24} className="text-primary" /> : <Sun size={24} className="text-primary" />}
-            <div>
-              <p className="font-medium">الوضع الداكن</p>
-              <p className="text-sm text-muted-foreground">تغيير مظهر التطبيق</p>
-            </div>
-          </div>
-          <button
-            onClick={handleDarkModeToggle}
-            className={`w-14 h-8 rounded-full transition-colors relative ${
-              darkMode ? 'bg-primary' : 'bg-secondary'
-            }`}
-          >
-            <div 
-              className={`absolute top-1 w-6 h-6 rounded-full bg-white shadow-md transition-all ${
-                darkMode ? 'left-1' : 'right-1'
-              }`}
-            />
-          </button>
-        </div>
-
-        {/* App Info */}
-        <div className="card-game p-4 mt-8">
-          <div className="text-center">
-            <span className="text-4xl mb-2 block">😈</span>
-            <h2 className="text-xl font-bold text-gradient">IMPOSTER</h2>
-            <p className="text-sm text-muted-foreground mt-1">الإصدار 1.0.0</p>
-          </div>
-        </div>
+        <p className="text-center text-xs text-muted-foreground">
+          <span className="font-black text-gradient">فعاليات</span> · الإصدار 1.0.0
+        </p>
       </div>
     </div>
   );

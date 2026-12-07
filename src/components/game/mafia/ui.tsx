@@ -14,16 +14,16 @@ export const useTap = () => {
 
 export const Shell: React.FC<{ title?: string; onBack?: () => void; children: React.ReactNode; footer?: React.ReactNode; banner?: React.ReactNode }> = ({ title, onBack, children, footer, banner }) => (
   <div className="min-h-screen flex flex-col relative">
-    <div className="sticky top-0 z-20 bg-background/80 backdrop-blur-md p-4 flex items-center gap-3">
+    <div className="screen-header px-5 flex items-center gap-3">
       {onBack && (
-        <button onClick={onBack} className="p-2 rounded-xl bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors" aria-label="رجوع">
+        <button onClick={onBack} className="icon-btn" aria-label="رجوع">
           <ArrowRight size={20} />
         </button>
       )}
-      <h1 className="text-xl font-black">🔪 {title ?? 'المافيا'}</h1>
+      <h1 className="screen-title">{title ?? 'المافيا'}</h1>
     </div>
-    <div className="flex-1 p-4 pb-32 space-y-4">{banner}{children}</div>
-    {footer && <div className="sticky bottom-0 p-4 bg-gradient-to-t from-background via-background to-transparent space-y-2">{footer}</div>}
+    <div className="flex-1 px-5 py-4 pb-32 space-y-4">{banner}{children}</div>
+    {footer && <div className="sticky bottom-0 px-5 pt-4 pb-[max(1rem,var(--safe-b))] bg-gradient-to-t from-background via-background to-transparent space-y-2">{footer}</div>}
   </div>
 );
 

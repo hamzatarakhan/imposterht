@@ -127,65 +127,38 @@ const HomeScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col p-6 relative">
+    <div className="min-h-screen flex flex-col relative">
       {/* Background effects */}
       <div className="absolute inset-0 bg-gradient-to-br from-background via-card/50 to-background" />
       <div className="absolute top-20 left-10 w-32 h-32 bg-primary/10 rounded-full blur-3xl" />
       <div className="absolute bottom-40 right-10 w-40 h-40 bg-imposter/10 rounded-full blur-3xl" />
 
-      {/* Header Icons */}
-      <div className="relative z-10 flex justify-between">
+      {/* Header: back, title, actions */}
+      <div className="screen-header px-5 flex items-center gap-3">
+        <button onClick={() => { playSound('click'); vibrate(30); setScreen('hub'); }} className="icon-btn" aria-label="رجوع">
+          <ArrowRight size={20} />
+        </button>
+        <h1 className="screen-title flex-1">الإمبوستر</h1>
         <div className="flex gap-2">
           <button
-            onClick={() => { playSound('click'); vibrate(30); setScreen('hub'); }}
-            className="p-3 rounded-2xl bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors"
+            onClick={() => { playSound('click'); vibrate(30); setShowGroupsModal(true); }}
+            className="icon-btn relative"
+            aria-label="المجموعات"
           >
-            <ArrowRight size={24} />
-          </button>
-          <button
-            onClick={() => {
-              playSound('click');
-              vibrate(30);
-              setScreen("settings");
-            }}
-            className="p-3 rounded-2xl bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <Settings size={24} />
-          </button>
-          <button
-            onClick={() => {
-              playSound('click');
-              vibrate(30);
-              setShowQRModal(true);
-            }}
-            className="p-3 rounded-2xl bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <QrCode size={24} />
-          </button>
-          <button
-            onClick={() => {
-              playSound('click');
-              vibrate(30);
-              setShowGroupsModal(true);
-            }}
-            className="p-3 rounded-2xl bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors relative"
-          >
-            <FolderOpen size={24} />
+            <FolderOpen size={20} />
             {groups.length > 0 && (
-              <span className="absolute -top-1 -right-1 w-5 h-5 bg-accent text-accent-foreground text-xs rounded-full flex items-center justify-center font-bold">
+              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-accent text-accent-foreground text-[10px] rounded-full flex items-center justify-center font-bold">
                 {groups.length}
               </span>
             )}
           </button>
-        </div>
-
         {/* Saved Players Dropdown */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button className="p-3 rounded-2xl bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors relative">
-              <Users size={24} />
+            <button className="icon-btn relative" aria-label="اللاعبين المحفوظين">
+              <Users size={20} />
               {savedPlayers.length > 0 && (
-                <span className="absolute -top-1 -right-1 w-5 h-5 bg-primary text-primary-foreground text-xs rounded-full flex items-center justify-center font-bold">
+                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-primary text-primary-foreground text-[10px] rounded-full flex items-center justify-center font-bold">
                   {savedPlayers.length}
                 </span>
               )}
@@ -242,6 +215,10 @@ const HomeScreen: React.FC = () => {
             )}
           </DropdownMenuContent>
         </DropdownMenu>
+          <button onClick={() => { playSound('click'); vibrate(30); setScreen("settings"); }} className="icon-btn" aria-label="الإعدادات">
+            <Settings size={20} />
+          </button>
+        </div>
       </div>
 
       {/* QR Code Modal */}
@@ -382,109 +359,52 @@ const HomeScreen: React.FC = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Main Content */}
-      <div className="relative z-10 flex-1 flex flex-col items-center justify-center my-[32px]">
-        {/* Logo with Icon */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-secondary/40 border border-border/40 backdrop-blur-sm mb-3">
-            <span className="text-2xl">😈</span>
-            <h1 className="text-xl font-black text-gradient">IMPOSTER</h1>
+      {/* Body */}
+      <div className="relative z-10 flex-1 flex flex-col px-5 pt-6 pb-[max(1.25rem,var(--safe-b))] gap-6">
+        {/* Hero: what this game is */}
+        <div className="flex flex-col items-center text-center">
+          <div className="w-24 h-24 rounded-[1.75rem] bg-gradient-to-br from-red-500/25 to-orange-500/20 border border-red-500/30 flex items-center justify-center text-5xl mb-4">
+            😈
           </div>
-          <p className="text-xs text-muted-foreground">لعبة الإمبوستر الجماعية</p>
+          <p className="text-2xl font-black text-foreground">اكشف المندس بينكم!</p>
+          <p className="text-sm text-muted-foreground mt-1">كلكم بتعرفوا الكلمة إلا واحد… مين هو؟</p>
+          <div className="flex flex-wrap justify-center gap-2 mt-4">
+            {["3-10 لاعبين", "10-20 دقيقة", "جوال واحد أو أونلاين"].map((t) => (
+              <span key={t} className="px-3 py-1 rounded-full bg-secondary/60 border border-border/40 text-xs font-bold text-muted-foreground">{t}</span>
+            ))}
+          </div>
         </div>
 
-        {/* Buttons */}
-        <div className="w-full max-w-sm space-y-4">
-          <button
-            onClick={() => {
-              playSound('click');
-              vibrate(50);
-              setScreen("modeSelect");
-            }}
-            className="w-full btn-primary-game flex items-center justify-center gap-3 text-xl"
-          >
-            <Play size={28} fill="currentColor" />
-            ابدأ لعبة جديدة
-          </button>
-
-          <button
-            onClick={() => {
-              playSound('click');
-              vibrate(30);
-              setScreen("howToPlay");
-            }}
-            className="w-full btn-secondary-game flex items-center justify-center gap-3"
-          >
-            <HelpCircle size={24} />
-            طريقة اللعب
-          </button>
-
-          <button
-            onClick={() => {
-              playSound('click');
-              vibrate(30);
-              setShowVideoModal(true);
-            }}
-            className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-imposter/80 to-primary/60 text-foreground font-bold flex items-center justify-center gap-3 hover:opacity-90 transition-opacity shadow-lg border border-primary/20"
-          >
-            <Video size={24} />
-            شاهد فيديو الشرح 🎬
-          </button>
-
-          <button
-            onClick={() => {
-              playSound('click');
-              vibrate(30);
-              setShowInstallSteps(true);
-            }}
-            className="w-full py-3 px-6 rounded-2xl bg-gradient-to-r from-accent to-primary/80 text-accent-foreground font-bold flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
-          >
-            <Download size={20} />
-            كيف أضيف التطبيق للشاشة الرئيسية؟
-          </button>
-
-          {isInstallable && (
+        {/* Secondary actions as one grouped list, like a native settings group */}
+        <div className="rounded-2xl bg-card/60 border border-border/40 divide-y divide-border/40 overflow-hidden">
+          {[
+            { icon: HelpCircle, label: "طريقة اللعب", onClick: () => setScreen("howToPlay") },
+            { icon: Video, label: "شاهد فيديو الشرح", onClick: () => setShowVideoModal(true) },
+            ...(!(window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true) ? [{ icon: Download, label: "أضف التطبيق للشاشة الرئيسية", onClick: () => setShowInstallSteps(true) }] : []),
+            ...(isInstallable ? [{ icon: Smartphone, label: "تثبيت التطبيق", onClick: () => installApp() }] : []),
+          ].map(({ icon: Icon, label, onClick }) => (
             <button
-              onClick={() => {
-                playSound('click');
-                vibrate(50);
-                installApp();
-              }}
-              className="w-full py-3 px-6 rounded-2xl bg-primary text-primary-foreground font-bold flex items-center justify-center gap-3 hover:opacity-90 transition-opacity shadow-lg"
+              key={label}
+              onClick={() => { playSound('click'); vibrate(30); onClick(); }}
+              className="w-full flex items-center gap-3 px-4 py-3.5 text-right active:bg-secondary/60 transition-colors"
             >
-              <Download size={24} />
-              تثبيت التطبيق
+              <span className="w-8 h-8 rounded-lg bg-primary/15 text-primary flex items-center justify-center shrink-0">
+                <Icon size={18} />
+              </span>
+              <span className="flex-1 font-bold text-foreground">{label}</span>
+              <ArrowRight size={16} className="text-muted-foreground/60 rotate-180" />
             </button>
-          )}
+          ))}
         </div>
-      </div>
 
-      {/* Footer */}
-      <div className="relative z-10 flex flex-col items-center py-5 gap-2.5">
-        <p className="text-xs text-muted-foreground">العبوا مع بعض في نفس المكان 🎮</p>
-        <p className="text-[11px] text-muted-foreground/80 tracking-wide">
-          Powered by <span className="text-primary font-bold">Hamza Tarkhan</span>
-        </p>
-        <div className="inline-flex items-center gap-2">
-          <a
-            href="mailto:Hamzatarakhan2000@gmail.com"
-            aria-label="Email"
-            className="group flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-br from-blue-500/15 to-cyan-500/15 border border-blue-500/30 text-blue-600 dark:text-blue-400 hover:from-blue-500 hover:to-cyan-500 hover:text-white hover:border-transparent hover:shadow-lg hover:shadow-blue-500/30 hover:scale-105 transition-all duration-300"
-          >
-            <Mail size={13} />
-            <span className="text-[10px] font-bold tracking-wide">Email</span>
-          </a>
-          <a
-            href="https://instagram.com/hamza_tarakhan_"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Instagram"
-            className="group flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-br from-pink-500/15 via-fuchsia-500/15 to-orange-500/15 border border-pink-500/30 text-pink-600 dark:text-pink-400 hover:from-pink-500 hover:via-fuchsia-500 hover:to-orange-500 hover:text-white hover:border-transparent hover:shadow-lg hover:shadow-pink-500/30 hover:scale-105 transition-all duration-300"
-          >
-            <Instagram size={13} />
-            <span className="text-[10px] font-bold tracking-wide">Instagram</span>
-          </a>
-        </div>
+        {/* Primary action in the thumb zone */}
+        <button
+          onClick={() => { playSound('click'); vibrate(50); setScreen("modeSelect"); }}
+          className="mt-auto w-full btn-primary-game flex items-center justify-center gap-3 text-xl"
+        >
+          <Play size={24} fill="currentColor" />
+          ابدأ لعبة جديدة
+        </button>
       </div>
     </div>
   );

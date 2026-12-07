@@ -157,23 +157,23 @@ const PlayerNamesScreen: React.FC = () => {
   const progress = ((currentIndex + 1) / playerCount) * 100;
 
   return (
-    <div className="min-h-screen flex flex-col p-6 pt-0 relative">
+    <div className="min-h-screen flex flex-col px-5 pb-6 relative">
       {/* Background */}
       <div className="absolute inset-0 bg-gradient-to-b from-background to-card/30" />
       <div className="absolute top-1/4 left-10 w-32 h-32 bg-accent/10 rounded-full blur-3xl" />
       
       <div className="relative z-10 flex-1 flex flex-col">
         {/* Header - Sticky */}
-        <div className="sticky top-0 z-20 bg-background/80 backdrop-blur-md -mx-6 px-6 py-4 mb-2">
-          <div className="flex items-center gap-4">
+        <div className="screen-header -mx-5 px-5 mb-3">
+          <div className="flex items-center gap-3">
             <button
               onClick={handleBack}
-              className="p-3 rounded-2xl bg-secondary/50 hover:bg-secondary transition-colors"
+              className="icon-btn"
             >
-              <ArrowRight size={24} />
+              <ArrowRight size={20} />
             </button>
             <div className="flex-1">
-              <h1 className="text-2xl font-bold">أسماء اللاعبين</h1>
+              <h1 className="screen-title">أسماء اللاعبين</h1>
               <p className="text-sm text-muted-foreground">
                 {currentIndex + 1} / {playerCount}
               </p>
@@ -217,7 +217,7 @@ const PlayerNamesScreen: React.FC = () => {
                   onChange={(e) => handleNameChange(e.target.value)}
                   placeholder={`لاعب ${currentIndex + 1}`}
                   maxLength={20}
-                  className="flex-1 min-w-0 text-center text-xl sm:text-2xl font-bold py-3 sm:py-4 px-4 sm:px-6 rounded-2xl bg-secondary border-2 border-transparent focus:border-primary focus:outline-none transition-all placeholder:text-muted-foreground/50"
+                  className="flex-1 min-w-0 text-center text-xl sm:text-2xl font-bold py-3 sm:py-4 px-4 sm:px-5 rounded-2xl bg-secondary border-2 border-transparent focus:border-primary focus:outline-none transition-all placeholder:text-muted-foreground/50"
                   autoFocus
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {

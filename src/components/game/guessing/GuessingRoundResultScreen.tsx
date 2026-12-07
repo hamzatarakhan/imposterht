@@ -19,7 +19,7 @@ const GuessingRoundResultScreen: React.FC = () => {
       <div className="absolute inset-0 bg-gradient-to-br from-background via-card/30 to-background" />
 
       <button onClick={() => { playSound('click'); vibrate(30); resetGame(); setMainScreen('hub'); }}
-        className="absolute top-4 right-4 z-20 p-2 rounded-xl bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors">
+        className="icon-btn absolute top-4 right-4 z-20">
         <ArrowRight size={20} />
       </button>
 

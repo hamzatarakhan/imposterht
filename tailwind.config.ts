@@ -4,6 +4,8 @@ export default {
   darkMode: ["class"],
   content: ["./pages/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"],
   prefix: "",
+  // :hover only where a real pointer exists, so a tap never leaves a button stuck in its hover look
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     container: {
       center: true,

@@ -18,9 +18,9 @@ const CountriesModeSelect: React.FC = () => {
       <div className="relative z-10 w-full max-w-sm">
         <button
           onClick={() => { playSound('click'); vibrate(30); setGameScreen('hub'); }}
-          className="mb-8 p-2 rounded-xl bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors"
+          className="icon-btn mb-8"
         >
-          <ArrowRight size={24} />
+          <ArrowRight size={20} />
         </button>
 
         <div className="text-center mb-10">
@@ -32,7 +32,7 @@ const CountriesModeSelect: React.FC = () => {
         <div className="space-y-4">
           <button
             onClick={() => { playSound('click'); vibrate(50); setScreen('countriesCreateRoom'); }}
-            className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-green-500/20 to-emerald-500/20 border border-green-500/30 text-foreground font-bold flex items-center justify-center gap-3 hover:scale-[1.02] active:scale-95 transition-all"
+            className="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-green-500/20 to-emerald-500/20 border border-green-500/30 text-foreground font-bold flex items-center justify-center gap-3 hover:scale-[1.02] active:scale-95 transition-all"
           >
             <Plus size={24} />
             إنشاء غرفة (Admin)
@@ -40,7 +40,7 @@ const CountriesModeSelect: React.FC = () => {
 
           <button
             onClick={() => { playSound('click'); vibrate(50); setScreen('countriesJoinRoom'); }}
-            className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-blue-500/20 to-cyan-500/20 border border-blue-500/30 text-foreground font-bold flex items-center justify-center gap-3 hover:scale-[1.02] active:scale-95 transition-all"
+            className="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-blue-500/20 to-cyan-500/20 border border-blue-500/30 text-foreground font-bold flex items-center justify-center gap-3 hover:scale-[1.02] active:scale-95 transition-all"
           >
             <LogIn size={24} />
             انضمام كمتابع

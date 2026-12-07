@@ -41,15 +41,15 @@ const GuessingCreateRoomScreen: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col relative">
-      <div className="sticky top-0 z-20 bg-background/80 backdrop-blur-md p-4 flex items-center gap-3">
+      <div className="screen-header px-5 flex items-center gap-3">
         <button onClick={(e) => { e.stopPropagation(); playSound('click'); setScreen('guessingModeSelect'); }}
-          className="p-2 rounded-xl bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors">
+          className="icon-btn">
           <ArrowRight size={20} />
         </button>
-        <h1 className="text-xl font-black">🏠 إنشاء غرفة تخمين</h1>
+        <h1 className="screen-title">إنشاء غرفة تخمين</h1>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 pb-56 space-y-5">
+      <div className="flex-1 overflow-y-auto px-5 py-4 pb-56 space-y-5">
         {/* Name & Avatar */}
         <div className="card-game">
           <h2 className="font-bold mb-3">👤 اسمك</h2>
@@ -153,7 +153,7 @@ const GuessingCreateRoomScreen: React.FC = () => {
         </div>
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] bg-gradient-to-t from-background via-background to-transparent space-y-3 z-30 max-w-md mx-auto">
+      <div className="bottom-bar space-y-3">
         <button onClick={handleCreate} disabled={!name.trim() || loading}
           className="w-full btn-primary-game text-xl disabled:opacity-50 disabled:cursor-not-allowed">
           {loading ? '⏳ جاري الإنشاء...' : '🏠 إنشاء الغرفة'}

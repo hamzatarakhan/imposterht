@@ -10,24 +10,24 @@ const GuessingModeSelectScreen: React.FC = () => {
   const { playSound, vibrate } = useSettings();
 
   return (
-    <div className="min-h-screen flex flex-col p-6 pt-0 relative">
+    <div className="min-h-screen flex flex-col px-5 pb-6 relative">
       <div className="absolute inset-0 bg-gradient-to-br from-background via-card/50 to-background" />
 
       <div className="relative z-10 flex-1 flex flex-col">
-        <div className="sticky top-0 z-20 bg-background/80 backdrop-blur-md -mx-6 px-6 py-4 mb-4">
-          <div className="flex items-center gap-4">
+        <div className="screen-header -mx-5 px-5 mb-4">
+          <div className="flex items-center gap-3">
             <button onClick={() => { playSound('click'); vibrate(30); setMainScreen('hub'); }}
-              className="p-3 rounded-2xl bg-secondary/50 hover:bg-secondary transition-colors">
-              <ArrowRight size={24} />
+              className="icon-btn">
+              <ArrowRight size={20} />
             </button>
             <div>
-              <h1 className="text-2xl font-bold">🤔 لعبة التخمين</h1>
+              <h1 className="screen-title">لعبة التخمين</h1>
               <p className="text-sm text-muted-foreground">اختر نوع اللعب</p>
             </div>
           </div>
         </div>
 
-        <div className="flex-1 flex flex-col justify-center gap-6">
+        <div className="flex-1 flex flex-col gap-4 pt-2">
           <button onClick={() => { playSound('click'); vibrate(50); setMainScreen('guessingSetup'); }}
             className="card-game p-6 hover:border-primary/50 transition-all group">
             <div className="flex items-center gap-4">
@@ -35,7 +35,7 @@ const GuessingModeSelectScreen: React.FC = () => {
                 <Smartphone className="text-primary" size={32} />
               </div>
               <div className="text-right flex-1">
-                <h2 className="text-xl font-bold mb-1">📱 لعب محلي</h2>
+                <h2 className="text-xl font-bold mb-1">لعب محلي</h2>
                 <p className="text-muted-foreground text-sm">جهاز واحد - مرّر الجوال</p>
               </div>
             </div>
@@ -51,7 +51,7 @@ const GuessingModeSelectScreen: React.FC = () => {
                 <Wifi className="text-accent" size={32} />
               </div>
               <div className="text-right flex-1">
-                <h2 className="text-xl font-bold mb-1">🌐 لعب أونلاين</h2>
+                <h2 className="text-xl font-bold mb-1">لعب أونلاين</h2>
                 <p className="text-muted-foreground text-sm">كل واحد على جهازه</p>
               </div>
             </div>

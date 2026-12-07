@@ -14,9 +14,9 @@ const GuessingOnlineShowWordScreen: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col relative">
       <div className="absolute inset-0 bg-gradient-to-br from-background via-card/30 to-background" />
-      <div className="sticky top-0 z-20 bg-background/80 backdrop-blur-md px-3 py-2.5 flex items-center gap-2">
+      <div className="screen-header px-5 flex items-center gap-3">
         <button onClick={async () => { playSound('click'); await leaveRoom(); }}
-          className="shrink-0 p-2 rounded-xl bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors">
+          className="icon-btn">
           <ArrowRight size={20} />
         </button>
         <h1 className="text-base font-black flex-1 truncate">🤔 كلمتك</h1>

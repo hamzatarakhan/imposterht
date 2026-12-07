@@ -55,7 +55,7 @@ const GuessingOnlineRoundResultScreen: React.FC = () => {
       <div className="relative z-20 bg-background/80 backdrop-blur-md px-3 py-2.5 flex items-center gap-2">
         <button onClick={async () => { playSound('click'); await leaveRoom(); }}
           className="shrink-0 p-1.5 rounded-lg bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowRight size={18} />
+          <ArrowRight size={20} />
         </button>
         <div className="flex-1 min-w-0 flex items-center gap-2">
           <h1 className="text-base font-black truncate">📊 نتيجة الجولة</h1>
