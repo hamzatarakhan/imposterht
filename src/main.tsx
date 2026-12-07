@@ -21,6 +21,7 @@ if ('serviceWorker' in navigator) {
 const root = document.getElementById("root")!;
 const framed = window.matchMedia("(min-width: 768px) and (hover: hover)");
 const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+document.documentElement.classList.toggle("standalone", standalone && !framed.matches); // html.standalone: see index.css
 const setAppHeight = () => {
   const screenH = window.innerWidth > window.innerHeight ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
   document.documentElement.classList.toggle("ios-short", standalone && screenH - window.innerHeight > 20);
