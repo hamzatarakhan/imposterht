@@ -235,8 +235,6 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
    shorter than the screen. Making html at least screen-tall gives the app the whole screen; the min() caps it so nothing scrolls.
    If an iOS version still comes up short, main.tsx keeps html.ios-short and the fade below. */
 html.standalone { min-height: min(100lvh, calc(100% + env(safe-area-inset-top))); }
-/* Device-tested variant of the same fix (github.com/LivingSparks10/ios-pwa-status-bar-gap): 100vh is the full screen in standalone. */
-html.standalone, html.standalone body { height: 100vh; }
 /* Bottom inset for bars/padding. iOS home-screen bug (see main.tsx): the page stops above the home indicator, so it needs none. */
 :root { --safe-b: env(safe-area-inset-bottom); }
 html.ios-short { --safe-b: 0px; }
