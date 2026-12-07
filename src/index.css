@@ -234,6 +234,9 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 /* Bottom inset for bars/padding. iOS home-screen bug (see main.tsx): the page stops above the home indicator, so it needs none. */
 :root { --safe-b: env(safe-area-inset-bottom); }
 html.ios-short { --safe-b: 0px; }
+/* Same bug: below the page iOS shows only the plain background colour, so glows and gradients ended in a hard line.
+   Fade every screen's last 16px into that colour so the page melts into the strip (exactly the bars' 1rem padding, never over a button). */
+html.ios-short #root::after { content: ""; position: absolute; inset: auto 0 0 0; height: 1rem; z-index: 60; pointer-events: none; background: linear-gradient(to bottom, hsl(var(--background) / 0), hsl(var(--background))); }
 body { -webkit-tap-highlight-color: transparent; }
 /* Phone: pinned to the real screen edges. 100dvh comes up short in some iOS home-screen apps and left a gap under the page,
    so main.tsx measures the real height into --app-h; the calc is only the first-paint fallback. */
