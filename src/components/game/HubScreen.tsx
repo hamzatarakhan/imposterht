@@ -653,10 +653,7 @@ const HubScreen: React.FC = () => {
       </div>
 
       {/* Footer */}
-      <div className="relative z-10 w-full max-w-sm mx-auto flex justify-between items-center pt-4">
-        <p className="text-[11px] text-muted-foreground/80 tracking-wide">
-          Powered by <span className="text-primary font-bold">Hamza Tarkhan</span>
-        </p>
+      <div className="relative z-10 w-full max-w-sm mx-auto flex justify-center items-center pt-4">
         <div className="inline-flex items-center gap-2">
           <a
             href="mailto:Hamzatarakhan2000@gmail.com"
