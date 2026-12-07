@@ -21,10 +21,13 @@ if ('serviceWorker' in navigator) {
 const root = document.getElementById("root")!;
 const framed = window.matchMedia("(min-width: 768px) and (hover: hover)");
 const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
-document.documentElement.classList.toggle("standalone", standalone && !framed.matches); // html.standalone: see index.css
+const html = document.documentElement;
 const setAppHeight = () => {
   const screenH = window.innerWidth > window.innerHeight ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
-  document.documentElement.classList.toggle("ios-short", standalone && screenH - window.innerHeight > 20);
+  // Home-screen app: html exactly screen-tall makes iOS give the page the whole screen (see index.css). Exact px, not 100vh:
+  // iOS 26's 100vh is taller than the screen and the page scrolled. Set before measuring, iOS grows the viewport after.
+  if (standalone && !framed.matches) { html.style.height = `${screenH}px`; window.scrollTo(0, 0); }
+  html.classList.toggle("ios-short", standalone && screenH - window.innerHeight > 20);
   if (framed.matches) root.style.removeProperty("--app-h");
   else root.style.setProperty("--app-h", `${root.clientHeight - parseFloat(getComputedStyle(root).paddingTop)}px`);
 };
