@@ -1,8 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Gamepad2, VenetianMask, MessageCircleQuestion, Globe, Skull, type LucideIcon } from 'lucide-react';
 import { useGame } from '@/context/GameContext';
 import { useSettings } from '@/context/SettingsContext';
 
-const GAME_ICONS = ['🕵️', '🧩', '🌍'];
+// Icons, not emoji: iOS draws a square behind an emoji that has a filter or is scaled up.
+const GAME_ICONS: LucideIcon[] = [VenetianMask, MessageCircleQuestion, Globe, Skull];
+const SPLASH_MS = 3000;
 
 const SplashScreen: React.FC = () => {
   const { setScreen } = useGame();
@@ -10,17 +13,13 @@ const SplashScreen: React.FC = () => {
   const hasPlayedSound = useRef(false);
   const [activeIcon, setActiveIcon] = useState(0);
 
-  // Cycle through game icons
   useEffect(() => {
-    const interval = setInterval(() => {
-      setActiveIcon((prev) => (prev + 1) % GAME_ICONS.length);
-    }, 800);
+    const interval = setInterval(() => setActiveIcon((prev) => (prev + 1) % GAME_ICONS.length), 700);
     return () => clearInterval(interval);
   }, []);
 
-  // Auto-advance after 3s
   useEffect(() => {
-    const timer = setTimeout(() => setScreen('hub'), 3000);
+    const timer = setTimeout(() => setScreen('hub'), SPLASH_MS);
     return () => clearTimeout(timer);
   }, [setScreen]);
 
@@ -36,77 +35,48 @@ const SplashScreen: React.FC = () => {
 
   return (
     <div
-      className="min-h-screen flex flex-col items-center justify-center p-6 relative cursor-pointer overflow-hidden"
+      className="min-h-screen flex flex-col items-center justify-center px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] relative cursor-pointer overflow-hidden bg-background"
       onClick={handleTap}
       onTouchStart={handleTap}
     >
-      {/* Background */}
-      <div className="absolute inset-0 bg-background" />
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
 
-      {/* Subtle ambient glows */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-primary/10 rounded-full blur-3xl" />
-      <div className="absolute bottom-1/4 right-1/4 w-48 h-48 bg-accent/10 rounded-full blur-3xl" />
-
-      {/* Main content */}
-      <div className="relative z-10 flex flex-col items-center gap-8">
-
-        {/* Animated icons row */}
-        <div className="flex items-center justify-center gap-4">
-          {GAME_ICONS.map((icon, i) => (
-            <span
-              key={i}
-              className="text-3xl transition-all duration-300"
-              style={{
-                opacity: activeIcon === i ? 1 : 0.2,
-                transform: activeIcon === i ? 'scale(1.5)' : 'scale(1)',
-                filter: activeIcon === i ? 'drop-shadow(0 0 12px hsl(var(--primary) / 0.6))' : 'none',
-              }}
-            >
-              {icon}
-            </span>
-          ))}
+      <div className="relative z-10 flex flex-col items-center animate-reveal">
+        {/* App mark */}
+        <div className="w-20 h-20 rounded-[1.75rem] bg-gradient-to-br from-primary to-orange-400 flex items-center justify-center shadow-lg shadow-primary/30 mb-6">
+          <Gamepad2 size={40} strokeWidth={2} className="text-primary-foreground" />
         </div>
 
-        {/* App name */}
-        <div className="text-center animate-reveal">
-          <h1 className="text-7xl font-black text-gradient tracking-tight leading-none mb-3">
-            فعاليات
-          </h1>
-          <p className="text-base text-muted-foreground font-medium tracking-wide">
-            جمّع شلتك وغيّروا جو 🔥
-          </p>
-        </div>
+        <h1 className="text-6xl font-black text-gradient tracking-tight leading-tight mb-2">فعاليات</h1>
+        <p className="text-sm text-muted-foreground font-medium">جمّع شلتك وغيّروا جو</p>
 
-        {/* Divider line */}
-        <div className="flex items-center gap-3 w-48">
-          <div className="flex-1 h-px bg-border" />
-          <span className="text-muted-foreground text-xs">🎮</span>
-          <div className="flex-1 h-px bg-border" />
-        </div>
-
-        {/* Loading dots */}
-        <div className="flex gap-2">
-          {[0, 1, 2].map((i) => (
+        {/* The four games, lighting up in turn */}
+        <div className="flex items-center gap-3 mt-10">
+          {GAME_ICONS.map((Icon, i) => (
             <div
               key={i}
-              className="w-2 h-2 rounded-full bg-primary animate-bounce"
-              style={{ animationDelay: `${i * 0.18}s` }}
-            />
+              className={`w-12 h-12 rounded-2xl border flex items-center justify-center transition-all duration-300 ${
+                activeIcon === i
+                  ? 'bg-primary/15 border-primary/50 text-primary scale-110'
+                  : 'bg-secondary/40 border-border/40 text-muted-foreground/50'
+              }`}
+            >
+              <Icon size={22} strokeWidth={2} />
+            </div>
           ))}
         </div>
-
-        {/* Tap hint */}
-        <p className="text-xs text-muted-foreground animate-pulse">
-          اضغط للمتابعة
-        </p>
       </div>
 
-      {/* Footer */}
-      <div className="absolute bottom-6 left-0 right-0 text-center">
-        <p className="text-xs text-muted-foreground/50">
-          by <span className="text-primary/70 font-semibold">Hamza Tarkhan</span>
+      {/* Progress + hint */}
+      <div className="absolute left-0 right-0 bottom-[max(1.5rem,env(safe-area-inset-bottom))] flex flex-col items-center gap-3">
+        <div className="w-32 h-1 rounded-full bg-secondary overflow-hidden">
+          <div className="h-full bg-primary rounded-full origin-right" style={{ animation: `splash-progress ${SPLASH_MS}ms linear forwards` }} />
+        </div>
+        <p className="text-[11px] text-muted-foreground/70">
+          اضغط للمتابعة · by <span className="text-primary/80 font-semibold">Hamza Tarkhan</span>
         </p>
       </div>
+      <style>{'@keyframes splash-progress { from { transform: scaleX(0) } to { transform: scaleX(1) } }'}</style>
     </div>
   );
 };

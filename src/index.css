@@ -206,7 +206,9 @@ html:not(.dark) * {
    On a laptop/desktop the app sits inside a phone frame. --app-h replaces 100vh/100dvh inside the app. */
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 body { -webkit-tap-highlight-color: transparent; }
-#root { --app-h: calc(100dvh - env(safe-area-inset-top)); --frame: 0px; height: calc(var(--app-h) + 2 * var(--frame) + env(safe-area-inset-top)); position: relative; overflow: hidden; padding-top: env(safe-area-inset-top); }
+/* Phone: pinned to the real screen edges. 100dvh comes up short in some iOS home-screen apps and left a gap under the page,
+   so main.tsx measures the real height into --app-h; the calc is only the first-paint fallback. */
+#root { --app-h: calc(100dvh - env(safe-area-inset-top)); --frame: 0px; position: fixed; inset: 0; overflow: hidden; padding-top: env(safe-area-inset-top); }
 #app-scroll { height: 100%; overflow-x: hidden; overflow-y: auto; overscroll-behavior: none; -webkit-overflow-scrolling: touch; }
 #root .min-h-screen, #root .min-h-\[100dvh\] { min-height: var(--app-h); }
 #root .h-\[100dvh\] { height: var(--app-h); }
@@ -219,6 +221,8 @@ button, a, [role="button"] { touch-action: manipulation; -webkit-user-select: no
   }
   #root {
     --app-h: min(844px, calc(100dvh - 64px)); --frame: 10px;
+    position: relative; inset: auto;
+    height: calc(var(--app-h) + 2 * var(--frame) + env(safe-area-inset-top));
     width: calc(390px + 2 * var(--frame));
     border: var(--frame) solid #07050c; border-radius: 54px;
     background: hsl(var(--background));
