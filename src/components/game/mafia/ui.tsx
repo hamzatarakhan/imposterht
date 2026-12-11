@@ -1,11 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Minus, Plus } from 'lucide-react';
 import { useSettings } from '@/context/SettingsContext';
 import {
-  MafiaPlayer, MafiaRole, MafiaState, MafiaAction, Ranking, ROLE_INFO, STEP_INFO, isMafia, nightSteps, addResult, rankOrder, pointsOf, winPoints, buildRoles, maxMafia, MAFIA_SPECIALS, TOWN_SPECIALS, NO_SHOT,
+  MafiaPlayer, MafiaRole, MafiaState, MafiaAction, Ranking, ROLE_INFO, STEP_INFO, isMafia, nightSteps, rankOrder, pointsOf, winPoints, buildRoles, maxMafia, MAFIA_SPECIALS, TOWN_SPECIALS, NO_SHOT,
 } from '@/lib/mafia';
 import { fetchHistory, fetchRanking, GameRecord, pushResult } from '@/services/mafiaRankingService';
 import { hasArabicVoice, unlockSpeech } from './autoNarrator';
+import GroupManagementModal from '../GroupManagementModal';
+import type { PlayerGroup } from '@/hooks/useSavedGroups';
+import type { SavedPlayer } from '@/hooks/useSavedPlayers';
 
 export const useTap = () => {
   const { playSound, vibrate } = useSettings();
@@ -238,24 +241,19 @@ export const SheikhAnswer: React.FC<{ p: MafiaPlayer; plain?: boolean }> = ({ p,
 
 // ---------- ranking (stored on the phone that runs the game) ----------
 
-const RANK_KEY = 'mafia_ranking';
-export const loadRanking = (): Ranking => { try { return JSON.parse(localStorage.getItem(RANK_KEY) || '{}'); } catch { return {}; } };
-export const saveRanking = (r: Ranking) => { try { localStorage.setItem(RANK_KEY, JSON.stringify(r)); } catch { /* private mode */ } };
-
 /** Your own name and face, filled in for you next time. */
 export const loadMe = (): { name: string; avatar: string } | null => { try { return JSON.parse(localStorage.getItem('mafia_me') || 'null'); } catch { return null; } };
 export const saveMe = (name: string, avatar: string) => { try { localStorage.setItem('mafia_me', JSON.stringify({ name, avatar })); } catch { /* private mode */ } };
 
 const GROUP_KEY = 'mafia_group';
-const HISTORY_KEY = 'mafia_history';
-const loadHistory = (): GameRecord[] => { try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch { return []; } };
 
-/** The last games: the group's (from the database) if a group is set, otherwise this phone's. */
+/** The group's last games (from the database). */
 export const HistoryView: React.FC<{ group: string; refresh?: unknown }> = ({ group, refresh }) => {
   const [list, setList] = useState<GameRecord[]>([]);
   useEffect(() => {
     let live = true;
-    const t = setTimeout(() => { void (group ? fetchHistory(group) : Promise.resolve(loadHistory())).then((h) => { if (live) setList(h ?? loadHistory()); }); }, 500);
+    if (!group) { setList([]); return; }
+    const t = setTimeout(() => { void fetchHistory(group).then((h) => { if (live) setList(h ?? []); }); }, 500);
     return () => { live = false; clearTimeout(t); };
   }, [group, refresh]);
   if (!list.length) return null;
@@ -276,41 +274,92 @@ export const HistoryView: React.FC<{ group: string; refresh?: unknown }> = ({ gr
 };
 export const loadGroup = () => { try { return localStorage.getItem(GROUP_KEY) ?? ''; } catch { return ''; } };
 
-/** Adds a finished game: always to this phone's ranking, and to the group's shared ranking when a group is set. */
+/** Adds a finished game to the group's ranking and its players to the group. With no group nothing is counted. */
 export async function recordResult(g: MafiaState, group: string): Promise<Ranking> {
-  if (g.phase.t !== 'end') return loadRanking();
+  if (g.phase.t !== 'end' || !group) return {};
   const players = g.players.filter((p) => !p.id?.startsWith('bot-'));
-  const local = addResult(loadRanking(), players, g.phase.win);
-  saveRanking(local);
-  const win = g.phase.win;
-  const game: GameRecord = { at: new Date().toISOString(), win, winners: players.filter((p) => ROLE_INFO[p.role].team === win).map((p) => p.name), players: players.length };
-  try { localStorage.setItem(HISTORY_KEY, JSON.stringify([game, ...loadHistory()].slice(0, 30))); } catch { /* private mode */ }
-  if (!group) return local;
+  addToGroup(group, players);
   await pushResult(group, players, g.phase.win);
-  return (await fetchRanking(group)) ?? local;
+  return (await fetchRanking(group)) ?? {};
 }
 
-/** The ranking to show: the group's shared one (from the database) if a group is set, otherwise this phone's. */
+/** The selected group's ranking (from the database); empty when no group is picked. */
 export function useRanking(group: string) {
-  const [ranking, setRanking] = useState<Ranking>(loadRanking);
+  const [ranking, setRanking] = useState<Ranking>({});
   useEffect(() => {
     try { localStorage.setItem(GROUP_KEY, group); } catch { /* private mode */ }
-    if (!group) { setRanking(loadRanking()); return; }
+    setRanking({});
+    if (!group) return;
     let live = true;
-    const t = setTimeout(() => { void fetchRanking(group).then((r) => { if (live) setRanking(r ?? loadRanking()); }); }, 500);
+    const t = setTimeout(() => { void fetchRanking(group).then((r) => { if (live) setRanking(r ?? {}); }); }, 300);
     return () => { live = false; clearTimeout(t); };
   }, [group]);
   return [ranking, setRanking] as const;
 }
 
-export const GroupField: React.FC<{ group: string; setGroup: (g: string) => void }> = ({ group, setGroup }) => (
-  <div className="card-game space-y-2">
-    <h2 className="font-bold">👥 اسم الشلة</h2>
-    <input value={group} onChange={(e) => setGroup(e.target.value.slice(0, 40))} placeholder="مثلاً: شلة الخميس"
-      className="w-full text-sm font-bold py-2.5 px-3 rounded-xl bg-secondary border-2 border-transparent focus:border-primary focus:outline-none" />
-    <p className="text-xs text-muted-foreground">نفس الاسم = نفس الترتيب، مين ما فتح الغرفة. اتركه فاضي إذا بدك ترتيب على هالجوال بس</p>
-  </div>
-);
+// The same groups (شلل) the other games use, kept on this phone.
+const GROUPS_KEY = 'imposter-saved-groups';
+const loadGroups = (): PlayerGroup[] => { try { const g = JSON.parse(localStorage.getItem(GROUPS_KEY) || '[]'); return Array.isArray(g) ? g : []; } catch { return []; } };
+/** The saved members of a group, for filling in the players. */
+export const groupMembers = (name: string): SavedPlayer[] => loadGroups().find((g) => g.name.trim().toLowerCase() === name.trim().toLowerCase())?.members ?? [];
+/** Saves a group by name, adding anyone not in it yet (creates it if new). */
+export function addToGroup(name: string, people: SavedPlayer[]) {
+  const groups = loadGroups();
+  const key = name.trim().toLowerCase();
+  const old = groups.find((g) => g.name.trim().toLowerCase() === key);
+  const members = [...(old?.members ?? [])];
+  for (const p of people) if (p.name.trim() && !members.some((m) => m.name.trim().toLowerCase() === p.name.trim().toLowerCase())) members.push({ name: p.name.trim(), avatar: p.avatar });
+  const next = old ? groups.map((g) => (g === old ? { ...g, members } : g)) : [...groups, { id: `group_${Date.now()}`, name: name.trim(), members, createdAt: Date.now() }];
+  try { localStorage.setItem(GROUPS_KEY, JSON.stringify(next)); } catch { /* private mode */ }
+}
+
+/** Which group (شلة) is playing. Each group has its own ranking; picking one can also fill in its players. */
+export const GroupPicker: React.FC<{ group: string; setGroup: (g: string) => void; people: SavedPlayer[]; onMembers?: (m: SavedPlayer[]) => void }> = ({ group, setGroup, people, onMembers }) => {
+  const tap = useTap();
+  const [version, setVersion] = useState(0); // re-read after the group editor closes
+  const groups = useMemo(() => loadGroups(), [version]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [manage, setManage] = useState(false);
+  const [newName, setNewName] = useState('');
+  const chip = (on: boolean) => `px-3 py-2 rounded-xl text-sm font-bold ${on ? 'bg-primary text-primary-foreground' : 'bg-secondary text-muted-foreground'}`;
+  const pick = (g: PlayerGroup) => {
+    tap();
+    if (g.name === group) { setGroup(''); return; }
+    setGroup(g.name);
+    if (onMembers && g.members.length) onMembers(g.members);
+  };
+  const create = () => {
+    const name = newName.trim().slice(0, 40);
+    if (!name) return;
+    tap();
+    addToGroup(name, people);
+    setGroup(name);
+    setNewName('');
+    setVersion((v) => v + 1);
+  };
+  return (
+    <div className="card-game space-y-3">
+      <div>
+        <h2 className="font-bold">👥 الشلة</h2>
+        <p className="text-xs text-muted-foreground mt-1">كل شلة إلها ترتيب لحالها. اختار الشلة اللي قاعد معها هلأ{onMembers ? '، وبتنزل أساميهم لحالها' : ''}</p>
+      </div>
+      {(groups.length > 0 || group) && (
+        <div className="flex flex-wrap gap-2">
+          {groups.map((g) => <button key={g.id} onClick={() => pick(g)} className={chip(g.name === group)}>{g.name} <span className="text-[11px] opacity-70">({g.members.length})</span></button>)}
+          {group && !groups.some((g) => g.name === group) && <button onClick={() => { tap(); setGroup(''); }} className={chip(true)}>{group}</button>}
+        </div>
+      )}
+      <div className="flex gap-2">
+        <input value={newName} onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && create()} placeholder="شلة جديدة، مثلاً: شلة الخميس" maxLength={40}
+          className="flex-1 min-w-0 text-sm font-bold py-2.5 px-3 rounded-xl bg-secondary border-2 border-transparent focus:border-primary focus:outline-none" />
+        <button onClick={create} disabled={!newName.trim()} className="px-3 rounded-xl bg-primary text-primary-foreground text-sm font-bold disabled:opacity-50">➕ أنشئ</button>
+      </div>
+      <p className="text-[11px] text-muted-foreground">{people.length ? `الشلة الجديدة بتنحفظ مع اللي هون (${people.length})، ` : ''}وكل واحد بيلعب معها بعدين بينضاف إلها لحاله</p>
+      <button onClick={() => { tap(); setManage(true); }} className="text-sm font-bold text-primary">✏️ عدّل الشلل: أسامي، أعضاء، حذف</button>
+      {!group && <p className="text-xs font-bold text-amber-600">بدون شلة ما بينحسب ترتيب</p>}
+      {manage && <GroupManagementModal isOpen onClose={() => { setManage(false); setVersion((v) => v + 1); }} />}
+    </div>
+  );
+};
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 export const RankingView: React.FC<{ ranking?: Ranking; onReset?: () => void; group?: string }> = ({ ranking, onReset, group }) => {

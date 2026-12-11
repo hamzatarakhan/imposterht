@@ -8,7 +8,7 @@ import {
   MafiaAction, MafiaRole, MIN_PLAYERS, NO_SHOT, ROLE_INFO, STEP_INFO, isMafia, mafiaDecision, mafiaReducer, newGame, nightSteps, fitRoles, voteResult,
 } from '@/lib/mafia';
 import QRCodeModal from '../QRCodeModal';
-import { DayInfo, EndView, NoShotButton, DEFAULT_LOOK, GroupField, RankingView, HistoryView, WinnerButtons, loadGroup, loadMe, recordResult, saveMe, saveRanking, useRanking, OutCard, PlayerGrid, RoleCard, RoleEditor, SheikhAnswer, Shell, useTap } from './ui';
+import { DayInfo, EndView, NoShotButton, DEFAULT_LOOK, GroupPicker, RankingView, HistoryView, WinnerButtons, loadGroup, loadMe, recordResult, saveMe, useRanking, OutCard, PlayerGrid, RoleCard, RoleEditor, SheikhAnswer, Shell, useTap } from './ui';
 import { Lobbyist, Snapshot } from './autoNarrator';
 
 // ponytail: the room creator's phone holds the whole game and talks to players over a Supabase Realtime channel
@@ -336,8 +336,8 @@ export const MafiaHost: React.FC<{ code: string; onQuit: () => void }> = ({ code
         )}
       </div>
       {n >= MIN_PLAYERS && <RoleEditor n={n} roles={roleList} setRoles={setRoles} look={look} setLook={setLook} />}
-      <GroupField group={group} setGroup={setGroup} />
-      <RankingView ranking={ranking} group={group.trim()} onReset={group.trim() ? undefined : () => { saveRanking({}); setRanking({}); }} />
+      <GroupPicker group={group} setGroup={setGroup} people={people.filter((p) => !p.id.startsWith('bot-'))} />
+      <RankingView ranking={ranking} group={group.trim()} />
       <HistoryView group={group.trim()} refresh={ranking} />
     </Shell>
   );

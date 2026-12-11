@@ -1,15 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { AVATAR_OPTIONS } from '@/context/GameContext';
-import { useSavedPlayers } from '@/hooks/useSavedPlayers';
 import { MafiaAction, MafiaRole, MafiaState, MIN_PLAYERS, mafiaReducer, newGame, fitRoles } from '@/lib/mafia';
-import { CardsOnlyView, RankingView, HistoryView, RoleCard, RoleEditor, Shell, DEFAULT_LOOK, GroupField, loadGroup, recordResult, saveRanking, useRanking, useTap } from './ui';
+import { CardsOnlyView, RankingView, HistoryView, RoleCard, RoleEditor, Shell, DEFAULT_LOOK, GroupPicker, groupMembers, loadGroup, recordResult, useRanking, useTap } from './ui';
 
 /** One phone, held by the narrator; cards are revealed by passing the phone around. */
 const MafiaLocal: React.FC<{ onQuit: () => void }> = ({ onQuit }) => {
   const tap = useTap();
-  const { savedPlayers } = useSavedPlayers();
-  const [names, setNames] = useState(savedPlayers.map((p) => ({ name: p.name, avatar: p.avatar })));
+  const [names, setNames] = useState(() => groupMembers(loadGroup()).map((p) => ({ name: p.name, avatar: p.avatar })));
   const [newName, setNewName] = useState('');
   const [roles, setRoles] = useState<MafiaRole[] | null>(null);
   const [game, setGame] = useState<MafiaState | null>(null);
@@ -88,8 +86,8 @@ const MafiaLocal: React.FC<{ onQuit: () => void }> = ({ onQuit }) => {
         </div>
       </div>
       {n >= MIN_PLAYERS && <RoleEditor n={n} roles={roleList} setRoles={setRoles} look={look} setLook={setLook} />}
-      <GroupField group={group} setGroup={setGroup} />
-      <RankingView ranking={ranking} group={group.trim()} onReset={group.trim() ? undefined : () => { saveRanking({}); setRanking({}); }} />
+      <GroupPicker group={group} setGroup={setGroup} people={names} onMembers={(m) => setNames(m.map((p) => ({ name: p.name, avatar: p.avatar })))} />
+      <RankingView ranking={ranking} group={group.trim()} />
       <HistoryView group={group.trim()} refresh={ranking} />
     </Shell>
   );
