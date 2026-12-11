@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { createPortal } from "react-dom";
 import { useSavedGroups, PlayerGroup } from "@/hooks/useSavedGroups";
 import { useSavedPlayers, SavedPlayer } from "@/hooks/useSavedPlayers";
 import { useSettings } from "@/context/SettingsContext";
@@ -163,9 +164,9 @@ const GroupManagementModal: React.FC<GroupManagementModalProps> = ({
 
   if (!isOpen) return null;
 
-  return (
+  return createPortal(
     <>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
         {/* Backdrop */}
         <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={handleClose} />
 
@@ -539,7 +540,8 @@ const GroupManagementModal: React.FC<GroupManagementModalProps> = ({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </>
+    </>,
+    document.body
   );
 };
 
