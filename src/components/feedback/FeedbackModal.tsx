@@ -148,7 +148,7 @@ const FeedbackModal: React.FC<Props> = ({ open, roundsCompleted, onSubmitted, on
                 disabled={submitting}
                 className="text-xs font-bold text-muted-foreground hover:text-foreground px-2 py-1 rounded-lg bg-secondary"
               >
-                ⏰ بعدين
+                بقيم الابليكيشن بعدين وعد زلام 🤝
               </button>
             </div>
             <div className="text-center space-y-1.5">
@@ -268,7 +268,7 @@ const FeedbackModal: React.FC<Props> = ({ open, roundsCompleted, onSubmitted, on
               disabled={submitting}
               className="w-full btn-secondary-game text-sm"
             >
-              ⏰ قيّمني بعدين
+              بقيم الابليكيشن بعدين وعد زلام 🤝
             </button>
             <p className="text-[11px] text-center text-muted-foreground">التقييم اختياري، وبنذكرك فيه بكرا</p>
           </>
