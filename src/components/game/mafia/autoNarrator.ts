@@ -5,7 +5,9 @@ import { MafiaAction, MafiaState, Ranking, ROLE_INFO, STEP_INFO, nightSteps, vot
 export interface Lobbyist { id: string; name: string; avatar: string; away?: boolean }
 export interface Snapshot { lobby: Lobbyist[]; game: MafiaState | null; seen: string[]; votes: Record<string, number>; mafiaPicks: Record<string, number>; cardsOnly?: boolean; ranking?: Ranking; kicked?: string[];
   /** id of the person who narrates: gets no card and sees everyone's role on their phone */
-  narrator?: string }
+  narrator?: string;
+  /** shown read-only on every phone in the lobby: the room creator and the ranking's group */
+  host?: Lobbyist; group?: string }
 
 // ---------- speech + beeps ----------
 const hasSpeech = () => typeof window !== 'undefined' && 'speechSynthesis' in window;

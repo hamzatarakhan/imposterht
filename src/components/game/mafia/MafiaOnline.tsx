@@ -207,6 +207,11 @@ export const MafiaHost: React.FC<{ code: string; onQuit: () => void }> = ({ code
     void recordResult(g, group.trim()).then((r) => { setRanking(r); setSnap((sn) => ({ ...sn, ranking: r })); });
   }, [snap.game]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => {
+    const host = myName.trim() ? { id: me.id, name: myName.trim(), avatar: myAvatar } : undefined;
+    setSnap((sn) => ({ ...sn, host, ranking, group: group.trim() || undefined }));
+  }, [myName, myAvatar, ranking, group, me.id]);
+
   // 🧪 bots act one at a time, a moment apart, like slow humans
   const hasBots = snap.bots.length > 0 && !!snap.game;
   useEffect(() => {
@@ -338,6 +343,24 @@ export const MafiaHost: React.FC<{ code: string; onQuit: () => void }> = ({ code
   );
 };
 
+/** Who is in the room, read-only for the players: the creator 👑, the narrator 🎙️, and who stepped away. */
+const RoomPeople: React.FC<{ snap: Snapshot; myId: string }> = ({ snap, myId }) => {
+  const people: Lobbyist[] = [...(snap.host ? [snap.host] : []), ...snap.lobby, ...((snap as Partial<HostSnap>).bots ?? [])];
+  return (
+    <div className="card-game">
+      <h2 className="font-bold mb-3">👥 بالغرفة ({people.length})</h2>
+      <div className="space-y-2">{people.map((p) => (
+        <div key={p.id} className={`flex items-center gap-2 py-2 px-3 rounded-xl bg-secondary ${p.away ? 'opacity-60' : ''}`}>
+          <span className="text-xl">{p.avatar}</span>
+          <span className="flex-1 text-sm font-bold">{p.name}{p.id === myId ? ' (إنت)' : ''}{p.id === snap.host?.id ? ' 👑' : ''}
+            {p.away && <span className="block text-[11px] font-normal text-muted-foreground">طالع هلأ</span>}</span>
+          {p.id === snap.narrator && <span className="text-xs font-bold text-primary">🎙️ الراوي</span>}
+        </div>
+      ))}</div>
+    </div>
+  );
+};
+
 /** The narrator's phone: everyone's role from the first moment, mafia first, and who has seen their card. */
 const NarratorBoard: React.FC<{ snap: Snapshot }> = ({ snap }) => {
   const g = snap.game;
@@ -397,14 +420,16 @@ const PlayerView: React.FC<{
       <button onClick={onQuit} className="mt-4 w-full btn-secondary-game">ارجع</button>
     </div>
   ));
-  if (!g) return wrap('غرفة المافيا', (
+  if (!g) return wrap('غرفة المافيا', (<>
     <div className="card-game text-center">
       <div className="text-5xl mb-3">{hello?.avatar}</div>
       <p className="text-lg font-bold">أهلا {hello?.name}! إنت بالغرفة ✅</p>
       <p className="text-sm text-muted-foreground mt-1">استنى صاحب الغرفة يوزّع الكروت</p>
       {snap.narrator === myId && <p className="text-sm font-bold text-primary mt-3">🎙️ إنت الراوي: ما رح تاخد كرت، ورح تشوف أدوار الكل هون</p>}
     </div>
-  ));
+    <RoomPeople snap={snap} myId={myId} />
+    <RankingView ranking={snap.ranking} group={snap.group} />
+  </>));
   if (!mine && snap.narrator === myId) return wrap('🎙️ إنت الراوي', <NarratorBoard snap={snap} />,
     footer ?? (g.phase.t === 'end' ? undefined : <WinnerButtons onPick={(win) => act('finish', undefined, win)} />));
   if (!mine) return wrap('غرفة المافيا', <div className="card-game text-center"><p className="font-bold">اللعبة بلّشت بدونك 😅</p><p className="text-sm text-muted-foreground">استنى الجولة الجاية</p></div>);
