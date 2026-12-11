@@ -11,6 +11,8 @@ interface Props {
   open: boolean;
   roundsCompleted: number;
   onSubmitted: () => void;
+  /** "Rate me later": closes without rating; it asks again tomorrow. */
+  onLater: () => void;
 }
 
 const RATINGS: { id: FeedbackRating; label: string; icon: string }[] = [
@@ -24,7 +26,7 @@ const RATINGS: { id: FeedbackRating; label: string; icon: string }[] = [
 const SHARE_URL = "https://imposter.my";
 const SHARE_TEXT = "جرب فعاليات — أحلى ألعاب جماعية بتلعبوها مع رفقاتكم! 🔥";
 
-const FeedbackModal: React.FC<Props> = ({ open, roundsCompleted, onSubmitted }) => {
+const FeedbackModal: React.FC<Props> = ({ open, roundsCompleted, onSubmitted, onLater }) => {
   const { playSound, vibrate } = useSettings();
   const { toast } = useToast();
   const [selected, setSelected] = useState<FeedbackRating | null>(null);
@@ -140,6 +142,15 @@ const FeedbackModal: React.FC<Props> = ({ open, roundsCompleted, onSubmitted }) 
       <div className="card-game w-full max-w-md my-auto space-y-4 max-h-[95vh] overflow-y-auto">
         {submittedRating === null ? (
           <>
+            <div className="flex justify-end -mb-2">
+              <button
+                onClick={() => { playSound("click"); vibrate(30); onLater(); }}
+                disabled={submitting}
+                className="text-xs font-bold text-muted-foreground hover:text-foreground px-2 py-1 rounded-lg bg-secondary"
+              >
+                ⏰ بعدين
+              </button>
+            </div>
             <div className="text-center space-y-1.5">
               <h2 className="text-xl font-black"> !رأيك بهمني فوق ما تتصور</h2>
               <p className="text-sm text-muted-foreground">أتطمن فش مهرب بدك تعطينا رأيك يعني بدك تعطينا </p>
@@ -253,12 +264,13 @@ const FeedbackModal: React.FC<Props> = ({ open, roundsCompleted, onSubmitted }) 
             </button>
 
             <button
-              onClick={handleClose}
+              onClick={() => { playSound("click"); vibrate(30); onLater(); }}
               disabled={submitting}
-              className="w-full py-1 text-sm font-bold text-muted-foreground hover:text-foreground transition-colors"
+              className="w-full btn-secondary-game text-sm"
             >
-              تخطّي هلأ
+              ⏰ قيّمني بعدين
             </button>
+            <p className="text-[11px] text-center text-muted-foreground">التقييم اختياري، وبنذكرك فيه بكرا</p>
           </>
         ) : (
           <div className="text-center space-y-4 py-4">

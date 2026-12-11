@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { useRoundCounter, GameType } from '@/hooks/useRoundCounter';
+import { useRoundCounter, GameType, snoozeFeedback } from '@/hooks/useRoundCounter';
 import { useServiceWorkerUpdate } from '@/hooks/useServiceWorkerUpdate';
 import { useGame } from '@/context/GameContext';
 import FeedbackModal from '@/components/feedback/FeedbackModal';
@@ -127,6 +127,7 @@ export const FeedbackProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         open={open && !updateBlocksFeedback}
         roundsCompleted={roundsAtTrigger}
         onSubmitted={handleSubmitted}
+        onLater={() => { snoozeFeedback(); setOpen(false); }}
       />
     </FeedbackContext.Provider>
   );

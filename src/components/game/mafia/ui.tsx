@@ -242,8 +242,19 @@ export const SheikhAnswer: React.FC<{ p: MafiaPlayer; plain?: boolean }> = ({ p,
 // ---------- ranking (stored on the phone that runs the game) ----------
 
 /** Your own name and face, filled in for you next time. */
-export const loadMe = (): { name: string; avatar: string } | null => { try { return JSON.parse(localStorage.getItem('mafia_me') || 'null'); } catch { return null; } };
-export const saveMe = (name: string, avatar: string) => { try { localStorage.setItem('mafia_me', JSON.stringify({ name, avatar })); } catch { /* private mode */ } };
+export const loadMe = (): { name: string; avatar: string } | null => {
+  try {
+    const me = JSON.parse(localStorage.getItem('mafia_me') || 'null');
+    const name = localStorage.getItem('user_name');
+    return me ?? (name ? { name, avatar: localStorage.getItem('user_avatar') || '👤' } : null);
+  } catch { return null; }
+};
+export const saveMe = (name: string, avatar: string) => {
+  try {
+    localStorage.setItem('mafia_me', JSON.stringify({ name, avatar }));
+    if (name.trim()) { localStorage.setItem('user_name', name.trim()); localStorage.setItem('user_avatar', avatar); }
+  } catch { /* private mode */ }
+};
 
 const GROUP_KEY = 'mafia_group';
 

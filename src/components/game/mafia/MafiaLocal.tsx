@@ -1,3 +1,4 @@
+import { logEvent } from '@/services/eventsService';
 import React, { useEffect, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { AVATAR_OPTIONS } from '@/context/GameContext';
@@ -26,6 +27,7 @@ const MafiaLocal: React.FC<{ onQuit: () => void }> = ({ onQuit }) => {
   const roleList = fitRoles(roles, n);
 
   const start = () => {
+    logEvent('mafia_game', { game: 'mafia', group_name: group, players: names.length, detail: 'جوال واحد' });
     tap(50);
     setGame({ ...newGame(names, roleList), ...look });
     setReveal({ i: 0, shown: false });

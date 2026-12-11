@@ -6,6 +6,9 @@ const SESSION_FLAG_PREFIX = 'feedback_round_counted_';
 const USER_NAME_KEY = 'user_name';
 const APP_VERSION_KEY = 'app_build_version';
 
+/** "قيّمني بعدين" sets this; the rating asks again after it (a day later). */
+const SNOOZE_KEY = 'feedback_snooze_until';
+export const snoozeFeedback = () => { try { localStorage.setItem(SNOOZE_KEY, String(Date.now() + 24 * 60 * 60 * 1000)); } catch { /* private mode */ } };
 const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
 const GUESSING_ROUNDS_THRESHOLD = 18;
 
@@ -141,6 +144,8 @@ export const useRoundCounter = () => {
     const s = readState();
     const now = Date.now();
     const totalRounds = s.rounds_completed + s.guessing_rounds_completed;
+    // "Rate me later": stay quiet until the reminder time.
+    if (Number(localStorage.getItem(SNOOZE_KEY) || 0) > now) return false;
     // An app update alone never re-opens it (Hamza: not after every update).
 
     // Returning user, hasn't seen feedback yet after the new system → show immediately

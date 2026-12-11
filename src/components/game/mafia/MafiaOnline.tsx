@@ -1,3 +1,4 @@
+import { logEvent } from '@/services/eventsService';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Share2, QrCode, Pencil, X, Check } from 'lucide-react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
@@ -266,6 +267,8 @@ export const MafiaHost: React.FC<{ code: string; onQuit: () => void }> = ({ code
   const roleList = fitRoles(roles, n);
   const canStart = n >= MIN_PLAYERS && !!hostPlayer;
   const deal = () => {
+    const bots = players.filter((p) => p.id.startsWith('bot-')).length;
+    logEvent('mafia_game', { game: 'mafia', group_name: group, players: players.length - bots, detail: ['أونلاين', narrator ? 'مع راوي' : '', bots ? `${bots} تجريبي` : ''].filter(Boolean).join(' · ') });
     tap(50);
     if (hostPlayer) saveMe(hostPlayer.name, hostPlayer.avatar);
     setSnap((sn) => ({ ...sn, auto: hostPlayer, cardsOnly: true, narrator, game: { ...newGame(players.map(({ id, name, avatar }) => ({ id, name, avatar })), roleList), ...look }, seen: [], votes: {}, mafiaPicks: {} }));

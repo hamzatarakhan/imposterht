@@ -1,3 +1,4 @@
+import { logEvent } from '@/services/eventsService';
 import React, { useEffect, useRef } from "react";
 import { useGame } from "@/context/GameContext";
 import { useOnlineGuessing } from "@/context/OnlineGuessingContext";
@@ -447,6 +448,7 @@ const HubScreen: React.FC = () => {
                 onClick={() => {
                   playSound("click");
                   vibrate(50);
+                  logEvent("open_game", { game: game.id });
                   if (game.id === "guessing") {
                     setOnlineGuessingScreen("guessingCreateRoom");
                   } else if (game.id === "countries") {
@@ -579,6 +581,7 @@ const HubScreen: React.FC = () => {
                       setInfoGameId(null);
                       playSound("click");
                       vibrate(50);
+                      logEvent("open_game", { game: id });
                       if (id === "guessing") {
                         setOnlineGuessingScreen("guessingCreateRoom");
                       } else if (id === "countries") {
