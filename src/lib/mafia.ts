@@ -13,18 +13,22 @@ export const ROLE_INFO: Record<MafiaRole, { name: string; icon: string; team: 'm
 
 export const MIN_PLAYERS = 5;
 
-/** Suggested role list for n players (any size >= MIN_PLAYERS). */
 export const MAFIA_SPECIALS: MafiaRole[] = ['godfather', 'silencer'];
 export const TOWN_SPECIALS: MafiaRole[] = ['sheikh', 'girl', 'boy', 'sniper'];
 
+/** Default setup: the mafia count grows with the group, the special roles never do (just the sheikh and the girl). */
 export function suggestRoles(n: number): MafiaRole[] {
   const mafiaCount = n <= 6 ? 1 : n <= 10 ? 2 : n <= 13 ? 3 : Math.floor(n / 4);
-  const specials: MafiaRole[] = ['sheikh', 'girl'];
-  if (mafiaCount >= 2) specials.push('godfather');
-  if (mafiaCount >= 2 && n >= 9) specials.push('silencer');
-  if (n >= 9) specials.push('boy');
-  if (n >= 11) specials.push('sniper');
-  return buildRoles(n, mafiaCount, specials);
+  return buildRoles(n, mafiaCount, ['sheikh', 'girl']);
+}
+
+/** The chosen setup for a new player count: its special roles and mafia count stay, only citizens come and go. */
+export function fitRoles(roles: MafiaRole[] | null, n: number): MafiaRole[] {
+  if (n < MIN_PLAYERS) return [];
+  if (!roles) return suggestRoles(n);
+  if (roles.length === n) return roles;
+  const mafia = roles.filter((r) => ROLE_INFO[r].team === 'mafia').length;
+  return buildRoles(n, Math.min(mafia, maxMafia(n)), roles.filter((r) => r !== 'citizen' && r !== 'mafia'));
 }
 
 /** Every special role is optional. Mafia specials take mafia seats (as many as fit); the rest are plain mafia / citizens. */

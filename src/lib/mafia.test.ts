@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  suggestRoles, resolveNight, winner, ROLE_INFO, MafiaPlayer, MafiaRole, MafiaState, mafiaReducer, MafiaAction, mafiaDecision, voteResult, buildRoles, newGame, nightSteps, NO_SHOT, addResult, rankOrder,
+  suggestRoles, fitRoles, resolveNight, winner, ROLE_INFO, MafiaPlayer, MafiaRole, MafiaState, mafiaReducer, MafiaAction, mafiaDecision, voteResult, buildRoles, newGame, nightSteps, NO_SHOT, addResult, rankOrder,
 } from './mafia';
 
 const mafiaCount = (roles: MafiaRole[]) => roles.filter((r) => ROLE_INFO[r].team === 'mafia').length;
@@ -20,7 +20,17 @@ describe('mafia', () => {
       expect(r).toContain('sheikh');
     }
     expect(mafiaCount(suggestRoles(12))).toBe(3); // matches the show
-    expect(suggestRoles(12)).toEqual(expect.arrayContaining(['godfather', 'silencer', 'boy', 'girl']));
+    expect(suggestRoles(12).filter((r) => r !== 'citizen' && r !== 'mafia').sort()).toEqual(['girl', 'sheikh']); // no special role appears by itself
+  });
+
+  it('keeps the chosen roles when players join or leave', () => {
+    const mine = buildRoles(6, 1, ['sheikh', 'sniper']);
+    const more = fitRoles(mine, 9);
+    expect(more).toHaveLength(9);
+    expect(mafiaCount(more)).toBe(1);
+    expect(more.filter((r) => r !== 'citizen' && r !== 'mafia').sort()).toEqual(['sheikh', 'sniper']);
+    expect(mafiaCount(fitRoles(buildRoles(9, 4, []), 5))).toBe(2); // clamped to what 5 players allow
+    expect(fitRoles(null, 4)).toEqual([]);
   });
 
   it('girl protection cancels the kill', () => {

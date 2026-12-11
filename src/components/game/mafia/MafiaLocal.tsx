@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { AVATAR_OPTIONS } from '@/context/GameContext';
 import { useSavedPlayers } from '@/hooks/useSavedPlayers';
-import { MafiaAction, MafiaRole, MafiaState, MIN_PLAYERS, mafiaReducer, newGame, suggestRoles } from '@/lib/mafia';
+import { MafiaAction, MafiaRole, MafiaState, MIN_PLAYERS, mafiaReducer, newGame, fitRoles } from '@/lib/mafia';
 import { CardsOnlyView, RankingView, HistoryView, RoleCard, RoleEditor, Shell, DEFAULT_LOOK, GroupField, loadGroup, recordResult, saveRanking, useRanking, useTap } from './ui';
 
 /** One phone, held by the narrator; cards are revealed by passing the phone around. */
@@ -25,7 +25,7 @@ const MafiaLocal: React.FC<{ onQuit: () => void }> = ({ onQuit }) => {
   const dispatch = (a: MafiaAction) => setGame((g) => g && mafiaReducer(g, a));
 
   const n = names.length;
-  const roleList = roles && roles.length === n ? roles : n >= MIN_PLAYERS ? suggestRoles(n) : [];
+  const roleList = fitRoles(roles, n);
 
   const start = () => {
     tap(50);
@@ -55,14 +55,14 @@ const MafiaLocal: React.FC<{ onQuit: () => void }> = ({ onQuit }) => {
         </Shell>
       );
     }
-    const restart = () => { setGame(null); setRoles(null); };
+    const restart = () => setGame(null);
     return <CardsOnlyView s={game} onFinish={(win) => dispatch({ type: 'finish', win })} onQuit={onQuit} onRestart={restart} ranking={ranking} />;
   }
 
   const add = () => {
     const name = newName.trim();
     if (!name || names.some((x) => x.name === name)) return;
-    tap(); setNames([...names, { name, avatar: AVATAR_OPTIONS[n % AVATAR_OPTIONS.length] }]); setNewName(''); setRoles(null);
+    tap(); setNames([...names, { name, avatar: AVATAR_OPTIONS[n % AVATAR_OPTIONS.length] }]); setNewName('');
   };
 
   return (
@@ -82,7 +82,7 @@ const MafiaLocal: React.FC<{ onQuit: () => void }> = ({ onQuit }) => {
           {names.map((p, i) => (
             <span key={p.name} className="flex items-center gap-1 pl-1 pr-3 py-1.5 rounded-full bg-secondary text-sm font-bold">
               {p.avatar} {p.name}
-              <button onClick={() => { tap(); setNames(names.filter((_, j) => j !== i)); setRoles(null); }} className="p-1 text-muted-foreground hover:text-destructive" aria-label={`حذف ${p.name}`}><X size={14} /></button>
+              <button onClick={() => { tap(); setNames(names.filter((_, j) => j !== i)); }} className="p-1 text-muted-foreground hover:text-destructive" aria-label={`حذف ${p.name}`}><X size={14} /></button>
             </span>
           ))}
         </div>
