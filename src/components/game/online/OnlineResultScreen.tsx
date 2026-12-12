@@ -328,6 +328,7 @@ const OnlineResultScreen: React.FC = () => {
           
           {isHost && (
             <button
+              data-back
               onClick={handleLeave}
               className="w-full p-3 rounded-2xl bg-secondary hover:bg-secondary/80 transition-colors flex items-center justify-center gap-2"
             >

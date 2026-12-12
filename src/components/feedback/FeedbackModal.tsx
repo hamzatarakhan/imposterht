@@ -144,6 +144,7 @@ const FeedbackModal: React.FC<Props> = ({ open, roundsCompleted, onSubmitted, on
           <>
             <div className="flex justify-end -mb-2">
               <button
+                data-back
                 onClick={() => { playSound("click"); vibrate(30); onLater(); }}
                 disabled={submitting}
                 className="text-xs font-bold text-muted-foreground hover:text-foreground px-2 py-1 rounded-lg bg-secondary"
@@ -297,6 +298,7 @@ const FeedbackModal: React.FC<Props> = ({ open, roundsCompleted, onSubmitted, on
                 </button>
               )}
               <button
+                data-back
                 onClick={handleClose}
                 className={`w-full ${isPositive ? "btn-secondary-game" : "btn-primary-game"}`}
               >

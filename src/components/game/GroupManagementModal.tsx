@@ -174,6 +174,7 @@ const GroupManagementModal: React.FC<GroupManagementModalProps> = ({
         <div className="relative z-10 w-full max-w-sm bg-card border border-border rounded-3xl p-5 shadow-2xl animate-slide-up max-h-[85vh] overflow-hidden flex flex-col">
           {/* Close button */}
           <button
+            data-back
             onClick={handleClose}
             className="absolute top-3 right-3 p-2 rounded-full bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors z-10"
           >
@@ -477,6 +478,7 @@ const GroupManagementModal: React.FC<GroupManagementModalProps> = ({
 
                 <div className="flex gap-3 pt-2">
                   <button
+                    data-back
                     onClick={() => {
                       resetForm();
                       setMode("list");

@@ -21,6 +21,7 @@ const VideoTutorialModal: React.FC<VideoTutorialModalProps> = ({ isOpen, onClose
       <div className="relative z-10 w-full max-w-sm bg-card border border-border rounded-3xl p-5 shadow-2xl animate-slide-up max-h-[90vh] overflow-hidden flex flex-col">
         {/* Close button */}
         <button
+          data-back
           onClick={onClose}
           className="absolute top-3 right-3 p-2 rounded-full bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors z-10"
         >

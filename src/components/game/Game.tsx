@@ -24,6 +24,7 @@ import ModeSelectScreen from './online/ModeSelectScreen';
 import GuessingGame from './guessing/GuessingGame';
 import OnlineGuessingGame from './guessing/online/OnlineGuessingGame';
 import CountriesGame from './countries/CountriesGame';
+import { useAndroidBack } from '@/hooks/useAndroidBack';
 import MafiaGame, { shouldOpenMafia } from './mafia/MafiaGame';
 
 const GameContent: React.FC = () => {
@@ -44,6 +45,9 @@ const GameContent: React.FC = () => {
     void el.offsetWidth; // restart the animation
     el.classList.add("screen-enter");
   }, [navKey]);
+
+  useAndroidBack((screen === 'hub' || screen === 'splash') && !pendingJoinCode && onlineScreen === 'modeSelect'
+    && guessingOnlineScreen === 'guessingModeSelect' && countriesScreen === 'countriesIdle');
 
   // Imposter online flow
   if (pendingJoinCode || onlineScreen === 'joinRoom') {

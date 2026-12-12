@@ -115,6 +115,7 @@ const QRCodeModal: React.FC<QRCodeModalProps> = ({ isOpen, onClose, url }) => {
       <div className="relative z-10 w-full max-w-sm bg-card border border-border rounded-3xl p-5 shadow-2xl animate-slide-up max-h-[90vh] overflow-y-auto">
         {/* Close button */}
         <button
+          data-back
           onClick={onClose}
           className="absolute top-3 right-3 p-2 rounded-full bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors"
         >
@@ -294,6 +295,7 @@ const QRCodeModal: React.FC<QRCodeModalProps> = ({ isOpen, onClose, url }) => {
 
             {/* Back button */}
             <button
+              data-back
               onClick={() => {
                 playSound('click');
                 vibrate();

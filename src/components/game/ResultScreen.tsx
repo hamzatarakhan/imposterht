@@ -259,6 +259,7 @@ const ResultScreen: React.FC = () => {
         </button>
         
         <button
+          data-back
           onClick={handleGoHome}
           className="w-full btn-secondary-game flex items-center justify-center gap-3"
         >

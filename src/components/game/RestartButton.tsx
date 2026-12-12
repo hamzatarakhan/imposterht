@@ -47,6 +47,7 @@ const RestartButton: React.FC = () => {
   return (
     <>
       <button
+        data-back
         onClick={handleShowConfirm}
         className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-secondary/60 text-sm text-muted-foreground hover:bg-secondary/80 transition-all"
       >

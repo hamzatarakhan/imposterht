@@ -78,6 +78,7 @@ const CountriesSpectatorScreen: React.FC = () => {
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
           <button
+            data-back
             onClick={() => { playSound('click'); vibrate(30); setShowLeaveDialog(true); }}
             className="icon-btn"
             aria-label="مغادرة"

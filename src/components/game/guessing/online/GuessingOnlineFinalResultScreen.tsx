@@ -150,7 +150,7 @@ const GuessingOnlineFinalResultScreen: React.FC = () => {
       {showCategoryPicker && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="card-game w-full max-w-sm space-y-4 relative">
-            <button onClick={() => { setShowCategoryPicker(false); }} className="absolute top-3 left-3 p-1.5 rounded-lg bg-secondary/50 text-muted-foreground hover:text-foreground">
+            <button data-back onClick={() => { setShowCategoryPicker(false); }} className="absolute top-3 left-3 p-1.5 rounded-lg bg-secondary/50 text-muted-foreground hover:text-foreground">
               <X size={18} />
             </button>
             <h3 className="text-lg font-black text-center">🔀 اختر الفئة الجديدة</h3>
