@@ -1,5 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
-import { getOrCreatePlayerId } from './roomService';
+import { getOrCreatePlayerId, getPlayerSecret } from './roomService';
 import { getGuessingRandomWord, GuessingCategory } from '@/data/guessingWords';
 
 export interface GuessingRoom {
@@ -221,7 +221,7 @@ export const changeGuessingWords = async (roomId: string, categories: GuessingCa
   const w2 = getGuessingRandomWord(categories, [w1]);
 
   const { data, error } = await supabase.rpc('change_guessing_words', {
-    p_room_id: roomId, p_host_player_id: playerId, p_word1: w1, p_word2: w2,
+    p_room_id: roomId, p_host_player_id: playerId, p_word1: w1, p_word2: w2, p_player_secret: getPlayerSecret(),
   });
   if (error) { console.error('Change words failed:', error); return false; }
   return data || false;

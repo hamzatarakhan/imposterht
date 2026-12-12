@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { getPlayerSecret } from './roomService';
 
 export interface CountriesRoom {
   id: string;
@@ -94,7 +95,7 @@ export const removePlayer = async (roomId: string, hostId: string, playerId: str
 
 export const updatePlayerLives = async (roomId: string, hostId: string, playerId: string, delta: number): Promise<boolean> => {
   const { data, error } = await supabase.rpc('update_countries_player_lives', {
-    p_room_id: roomId, p_host_id: hostId, p_player_id: playerId, p_delta: delta,
+    p_room_id: roomId, p_host_id: hostId, p_player_id: playerId, p_delta: delta, p_player_secret: getPlayerSecret(),
   });
   if (error) { console.error('Error updating lives:', error); return false; }
   return !!data;

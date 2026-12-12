@@ -404,6 +404,25 @@ export type Database = {
         }
         Relationships: []
       }
+      player_secrets: {
+        Row: {
+          created_at: string
+          player_id: string
+          secret_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          player_id: string
+          secret_hash: string
+        }
+        Update: {
+          created_at?: string
+          player_id?: string
+          secret_hash?: string
+        }
+        Relationships: []
+      }
       room_players: {
         Row: {
           avatar: string
@@ -791,15 +810,26 @@ export type Database = {
             Args: { p_host_player_id: string; p_room_id: string }
             Returns: string
           }
-      change_guessing_words: {
-        Args: {
-          p_host_player_id: string
-          p_room_id: string
-          p_word1: string
-          p_word2: string
-        }
-        Returns: boolean
-      }
+      change_guessing_words:
+        | {
+            Args: {
+              p_host_player_id: string
+              p_room_id: string
+              p_word1: string
+              p_word2: string
+            }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              p_host_player_id: string
+              p_player_secret: string
+              p_room_id: string
+              p_word1: string
+              p_word2: string
+            }
+            Returns: boolean
+          }
       cleanup_old_countries_rooms: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -829,10 +859,19 @@ export type Database = {
         Args: { p_host_player_id: string; p_room_id: string }
         Returns: boolean
       }
-      delete_room_secure: {
-        Args: { p_host_player_id: string; p_room_id: string }
-        Returns: boolean
-      }
+      delete_room_secure:
+        | {
+            Args: { p_host_player_id: string; p_room_id: string }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              p_host_player_id: string
+              p_player_secret: string
+              p_room_id: string
+            }
+            Returns: boolean
+          }
       enqueue_email: {
         Args: { payload: Json; queue_name: string }
         Returns: number
@@ -873,14 +912,24 @@ export type Database = {
         Args: { p_player_id: string; p_room_id: string }
         Returns: string
       }
-      kick_player_secure: {
-        Args: {
-          p_host_player_id: string
-          p_room_id: string
-          p_target_player_id: string
-        }
-        Returns: boolean
-      }
+      kick_player_secure:
+        | {
+            Args: {
+              p_host_player_id: string
+              p_room_id: string
+              p_target_player_id: string
+            }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              p_host_player_id: string
+              p_player_secret: string
+              p_room_id: string
+              p_target_player_id: string
+            }
+            Returns: boolean
+          }
       leave_guessing_room: {
         Args: { p_player_id: string; p_room_id: string }
         Returns: boolean
@@ -1018,15 +1067,26 @@ export type Database = {
         }
         Returns: boolean
       }
-      update_countries_player_lives: {
-        Args: {
-          p_delta: number
-          p_host_id: string
-          p_player_id: string
-          p_room_id: string
-        }
-        Returns: boolean
-      }
+      update_countries_player_lives:
+        | {
+            Args: {
+              p_delta: number
+              p_host_id: string
+              p_player_id: string
+              p_room_id: string
+            }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              p_delta: number
+              p_host_id: string
+              p_player_id: string
+              p_player_secret: string
+              p_room_id: string
+            }
+            Returns: boolean
+          }
       update_player_scores: {
         Args: { p_room_id: string; p_winner: string }
         Returns: boolean
@@ -1048,6 +1108,10 @@ export type Database = {
           p_timer_remaining?: number
           p_timer_started_at?: string
         }
+        Returns: boolean
+      }
+      verify_player_secret: {
+        Args: { p_player_id: string; p_secret: string }
         Returns: boolean
       }
     }

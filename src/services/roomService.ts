@@ -12,6 +12,16 @@ export const getOrCreatePlayerId = (): string => {
   return playerId;
 };
 
+// Private per-device key; never stored in shared room data. Proves host actions.
+export const getPlayerSecret = (): string => {
+  let secret = localStorage.getItem('player_secret');
+  if (!secret) {
+    secret = crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '');
+    localStorage.setItem('player_secret', secret);
+  }
+  return secret;
+};
+
 // Generate a random 6-character room code
 const generateRoomCode = (): string => {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -86,7 +96,8 @@ export const createRoom = async (
     // Clean up room if player creation failed - use secure RPC
     await supabase.rpc('delete_room_secure', { 
       p_room_id: room.id, 
-      p_host_player_id: playerId 
+      p_host_player_id: playerId,
+      p_player_secret: getPlayerSecret(),
     });
     return null;
   }
@@ -170,6 +181,7 @@ export const kickPlayer = async (roomId: string, targetPlayerId: string): Promis
     p_room_id: roomId,
     p_host_player_id: getOrCreatePlayerId(),
     p_target_player_id: targetPlayerId,
+    p_player_secret: getPlayerSecret(),
   });
   return !error && !!data;
 };
@@ -493,7 +505,8 @@ export const deleteRoom = async (roomId: string): Promise<void> => {
   
   const { error } = await supabase.rpc('delete_room_secure', {
     p_room_id: roomId,
-    p_host_player_id: playerId
+    p_host_player_id: playerId,
+    p_player_secret: getPlayerSecret(),
   });
 
   if (error && import.meta.env.DEV) {
