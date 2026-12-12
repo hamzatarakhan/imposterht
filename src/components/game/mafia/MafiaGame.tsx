@@ -19,6 +19,8 @@ function initialMode(): Mode {
   const q = new URLSearchParams(window.location.search).get('mafia');
   if (q) {
     window.history.replaceState({}, '', window.location.pathname);
+    // tapping the room's link again goes straight back in (the creator too)
+    try { const s = JSON.parse(localStorage.getItem(SESSION) || 'null') as Mode | null; if (s && (s.t === 'host' || s.t === 'player') && s.code === q.toUpperCase()) return s; } catch { /* ignore */ }
     return { t: 'join', code: q.toUpperCase() };
   }
   try {

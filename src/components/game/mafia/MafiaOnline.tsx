@@ -9,8 +9,8 @@ import {
   MafiaAction, MafiaRole, MIN_PLAYERS, NO_SHOT, ROLE_INFO, STEP_INFO, isMafia, mafiaDecision, mafiaReducer, newGame, nightSteps, fitRoles, voteResult,
 } from '@/lib/mafia';
 import QRCodeModal from '../QRCodeModal';
-import { DayInfo, EndView, NoShotButton, DEFAULT_LOOK, GroupPicker, RankingView, HistoryView, WinnerButtons, loadGroup, loadMe, recordResult, saveMe, useRanking, OutCard, PlayerGrid, RoleCard, RoleEditor, SheikhAnswer, Shell, useTap } from './ui';
-import { Lobbyist, Snapshot } from './autoNarrator';
+import { DayInfo, EndView, NoShotButton, DEFAULT_LOOK, GroupPicker, RankingView, HistoryView, WinnerButtons, loadGroup, loadMe, recordResult, saveMe, useRanking, OutCard, PlayerGrid, RoleCard, RoleEditor, SheikhAnswer, Shell, NarratorScript, useTap } from './ui';
+import { Lobbyist, NarratorMode, Snapshot, NARRATOR_NAME, narratorMode } from './room';
 
 // ponytail: the room creator's phone holds the whole game and talks to players over a Supabase Realtime channel
 // (no tables). Roles travel in the broadcast, so a player poking at devtools could peek; move dealing to an
@@ -62,6 +62,11 @@ function botActs(sn: Snapshot): Act[] {
   });
   return acts;
 }
+
+const NARRATOR_MODES: { id: NarratorMode; icon: string; title: string; desc: string }[] = [
+  { id: 'plays', icon: '🎭', title: 'راوي لاعب', desc: 'بيحكي وبيلعب معنا: بياخد كرت وبيغمّض وبيفتّح معكم، وما بيشوف أدوار حدا' },
+  { id: 'stands', icon: '🎙️', title: 'قائد اللعبة', desc: 'بيحكي وبيقود اللعبة بس، ما بيلعب، وبيشوف مين المافيا ومين المواطنين' },
+];
 
 /** This phone's player id: survives a refresh and closing the browser. */
 export const tabId = () => {
@@ -213,6 +218,8 @@ export const MafiaHost: React.FC<{ code: string; onQuit: () => void }> = ({ code
     setSnap((sn) => ({ ...sn, host, ranking, group: group.trim() || undefined }));
   }, [myName, myAvatar, ranking, group, me.id]);
 
+  const mode = narratorMode(snap);
+
   // 🧪 bots act one at a time, a moment apart, like slow humans
   const hasBots = snap.bots.length > 0 && !!snap.game;
   useEffect(() => {
@@ -234,7 +241,7 @@ export const MafiaHost: React.FC<{ code: string; onQuit: () => void }> = ({ code
 
   const g = snap.game;
 
-  // The creator always plays. Cards-only: the app stops after the cards; auto: the phone narrates.
+  // The app stops after the cards; the narrator runs the game out loud.
   if (g) {
     const ph = g.phase;
     const controls = ph.t === 'end'
@@ -262,22 +269,24 @@ export const MafiaHost: React.FC<{ code: string; onQuit: () => void }> = ({ code
     setSnap((sn) => ({ ...sn, lobby: sn.lobby.filter((l) => l.id !== id), kicked: [...(sn.kicked ?? []), id], narrator: sn.narrator === id ? undefined : sn.narrator }));
   };
   const narrator = people.some((p) => p.id === snap.narrator) ? snap.narrator : undefined;
-  const players = people.filter((p) => p.id !== narrator);
+  const stands = mode === 'stands' ? narrator : undefined;
+  const needNarrator = mode === 'stands' && !narrator;
+  const players = people.filter((p) => p.id !== stands);
   const n = players.length;
   const roleList = fitRoles(roles, n);
-  const canStart = n >= MIN_PLAYERS && !!hostPlayer;
+  const canStart = n >= MIN_PLAYERS && !!hostPlayer && !needNarrator;
   const deal = () => {
     const bots = players.filter((p) => p.id.startsWith('bot-')).length;
-    logEvent('mafia_game', { game: 'mafia', group_name: group, players: players.length - bots, detail: ['أونلاين', narrator ? 'مع راوي' : '', bots ? `${bots} تجريبي` : ''].filter(Boolean).join(' · ') });
+    logEvent('mafia_game', { game: 'mafia', group_name: group, players: players.length - bots, detail: ['أونلاين', stands ? 'قائد اللعبة' : 'راوي لاعب', bots ? `${bots} تجريبي` : ''].filter(Boolean).join(' · ') });
     tap(50);
     if (hostPlayer) saveMe(hostPlayer.name, hostPlayer.avatar);
-    setSnap((sn) => ({ ...sn, auto: hostPlayer, cardsOnly: true, narrator, game: { ...newGame(players.map(({ id, name, avatar }) => ({ id, name, avatar })), roleList), ...look }, seen: [], votes: {}, mafiaPicks: {} }));
+    setSnap((sn) => ({ ...sn, auto: hostPlayer, cardsOnly: true, mode, narrator, game: { ...newGame(players.map(({ id, name, avatar }) => ({ id, name, avatar })), roleList), ...look }, seen: [], votes: {}, mafiaPicks: {} }));
   };
 
   return (
     <Shell title="غرفة المافيا" onBack={quit}
       footer={<button onClick={deal} disabled={!canStart} className="w-full btn-primary-game text-xl disabled:opacity-50 disabled:cursor-not-allowed">
-        {!hostPlayer ? 'اكتب اسمك أول' : n < MIN_PLAYERS ? `بدنا ${MIN_PLAYERS} لاعبين على الأقل (${n})` : '🎴 وزّع الكروت'}
+        {!hostPlayer ? 'اكتب اسمك أول' : needNarrator ? 'اختار مين قائد اللعبة 🎙️' : n < MIN_PLAYERS ? `بدنا ${MIN_PLAYERS} لاعبين على الأقل (${n})` : '🎴 وزّع الكروت'}
       </button>}>
       <Offline connected={connected} />
       <div className="card-game text-center">
@@ -291,8 +300,8 @@ export const MafiaHost: React.FC<{ code: string; onQuit: () => void }> = ({ code
       <QRCodeModal isOpen={showQR} onClose={() => setShowQR(false)} url={link} />
 
       <div className="card-game space-y-3">
-        <h2 className="font-bold">{narrator === me.id ? '🎙️ إنت الراوي' : '🙋 إنت كمان بتلعب'}</h2>
-        <p className="text-[11px] text-muted-foreground">{narrator === me.id ? 'ما بتاخد كرت، وبتشوف أدوار الكل على تلفونك من أول اللعبة' : 'الموبايل بيوزّع الكروت بس، وكل واحد بيشوف دوره وبسكّر'}</p>
+        <h2 className="font-bold">{stands === me.id ? '🎙️ إنت قائد اللعبة' : '🙋 إنت كمان بتلعب'}</h2>
+        <p className="text-[11px] text-muted-foreground">{stands === me.id ? 'ما بتاخد كرت، وبتشوف أدوار الكل على تلفونك من أول اللعبة' : 'الموبايل بيوزّع الكروت بس، وكل واحد بيشوف دوره وبسكّر'}</p>
         <div className="flex items-center gap-3">
               <button onClick={() => { tap(); setMyAvatar(AVATAR_OPTIONS[(AVATAR_OPTIONS.indexOf(myAvatar) + 1) % AVATAR_OPTIONS.length]); }}
                 className="w-11 h-11 rounded-full bg-primary/20 flex items-center justify-center text-2xl shrink-0" aria-label="غيّر الأفاتار">{myAvatar}</button>
@@ -301,9 +310,20 @@ export const MafiaHost: React.FC<{ code: string; onQuit: () => void }> = ({ code
             </div>
       </div>
 
+      <div className="card-game space-y-2" role="radiogroup" aria-label="مين الراوي؟">
+        <h2 className="font-bold mb-1">🎙️ مين الراوي؟</h2>
+        {NARRATOR_MODES.map((m) => (
+          <button key={m.id} role="radio" aria-checked={mode === m.id} onClick={() => { tap(); setSnap((sn) => ({ ...sn, mode: m.id })); }}
+            className={`w-full flex items-center gap-3 p-3 rounded-2xl border-2 text-start ${mode === m.id ? 'border-primary bg-primary/15' : 'border-transparent bg-secondary/60'}`}>
+            <span className="text-2xl">{m.icon}</span>
+            <span><span className="block text-sm font-bold">{m.title}</span><span className="block text-xs text-muted-foreground">{m.desc}</span></span>
+          </button>
+        ))}
+      </div>
+
       <div className="card-game">
         <h2 className="font-bold mb-1">👥 اللاعبين ({n})</h2>
-        <p className="text-[11px] text-muted-foreground mb-3">اضغط 🎙️ جنب اسم اللي بدو يكون الراوي: ما بيلعب، وبيشوف أدوار الكل</p>
+        <p className="text-[11px] text-muted-foreground mb-3">{stands || mode === 'stands' ? 'اضغط 🎙️ جنب اسم قائد اللعبة' : 'اضغط 🎙️ جنب اسم الراوي، وبيطلعله على تلفونه شو يحكي بالترتيب (اختياري)'}</p>
         {n === 0 ? <p className="text-sm text-muted-foreground">⏳ بانتظار اللاعبين…</p> : (
           <div className="space-y-2">{people.map((p) => editing?.id === p.id ? (
             <div key={p.id} className="flex gap-2">
@@ -315,7 +335,7 @@ export const MafiaHost: React.FC<{ code: string; onQuit: () => void }> = ({ code
             <div key={p.id} className={`flex items-center gap-2 py-2 px-3 rounded-xl bg-secondary ${p.away ? 'opacity-60' : ''}`}>
               <span className="text-xl">{p.avatar}</span>
               <span className="flex-1 text-sm font-bold">{p.name}{p.id === me.id ? ' (إنت)' : ''}
-                {p.id === narrator && <span className="block text-[11px] font-bold text-primary">🎙️ الراوي: ما بياخد كرت، وبيشوف أدوار الكل</span>}
+                {p.id === narrator && <span className="block text-[11px] font-bold text-primary">{stands ? `${NARRATOR_NAME.stands}: ما بياخد كرت، وبيشوف أدوار الكل` : NARRATOR_NAME.plays}</span>}
                 {'away' in p && p.away && <span className="block text-[11px] font-normal text-muted-foreground">طالع هلأ، بيضل بالغرفة وبياخد كرته لما يرجع</span>}</span>
               {!p.id.startsWith('bot-') && (
                 <button onClick={() => { tap(); setSnap((sn) => ({ ...sn, narrator: sn.narrator === p.id ? undefined : p.id })); }} aria-label={`خلّي ${p.name} الراوي`}
@@ -357,7 +377,7 @@ const RoomPeople: React.FC<{ snap: Snapshot; myId: string }> = ({ snap, myId }) 
           <span className="text-xl">{p.avatar}</span>
           <span className="flex-1 text-sm font-bold">{p.name}{p.id === myId ? ' (إنت)' : ''}{p.id === snap.host?.id ? ' 👑' : ''}
             {p.away && <span className="block text-[11px] font-normal text-muted-foreground">طالع هلأ</span>}</span>
-          {p.id === snap.narrator && <span className="text-xs font-bold text-primary">🎙️ الراوي</span>}
+          {p.id === snap.narrator && <span className="text-xs font-bold text-primary">{NARRATOR_NAME[narratorMode(snap)]}</span>}
         </div>
       ))}</div>
     </div>
@@ -428,27 +448,29 @@ const PlayerView: React.FC<{
       <div className="text-5xl mb-3">{hello?.avatar}</div>
       <p className="text-lg font-bold">أهلا {hello?.name}! إنت بالغرفة ✅</p>
       <p className="text-sm text-muted-foreground mt-1">استنى صاحب الغرفة يوزّع الكروت</p>
-      {snap.narrator === myId && <p className="text-sm font-bold text-primary mt-3">🎙️ إنت الراوي: ما رح تاخد كرت، ورح تشوف أدوار الكل هون</p>}
+      {snap.narrator === myId && <p className="text-sm font-bold text-primary mt-3">{narratorMode(snap) === 'plays' ? '🎭 إنت راوي لاعب: بتاخد كرت زيهم، وبيطلعلك هون شو تحكي' : '🎙️ إنت قائد اللعبة: ما رح تاخد كرت، ورح تشوف أدوار الكل هون'}</p>}
     </div>
     <RoomPeople snap={snap} myId={myId} />
     <RankingView ranking={snap.ranking} group={snap.group} />
   </>));
-  if (!mine && snap.narrator === myId) return wrap('🎙️ إنت الراوي', <NarratorBoard snap={snap} />,
-    footer ?? (g.phase.t === 'end' ? undefined : <WinnerButtons onPick={(win) => act('finish', undefined, win)} />));
+  const narrates = snap.narrator === myId;
+  const narratorFooter = footer ?? (narrates && g.phase.t !== 'end' ? <WinnerButtons onPick={(win) => act('finish', undefined, win)} /> : undefined);
+  if (!mine && narrates) return wrap('🎙️ إنت قائد اللعبة', <><NarratorBoard snap={snap} />{g.phase.t !== 'end' && <NarratorScript s={g} />}</>, narratorFooter);
   if (!mine) return wrap('غرفة المافيا', <div className="card-game text-center"><p className="font-bold">اللعبة بلّشت بدونك 😅</p><p className="text-sm text-muted-foreground">استنى الجولة الجاية</p></div>);
 
   const ph = g.phase;
   if (ph.t === 'reveal') {
     const seen = snap.seen.includes(myId);
     if (snap.cardsOnly && seen && !peek) {
-      return wrap('🤫 سكّر الموبايل', (
+      return wrap(narrates ? '🎭 إنت الراوي' : '🤫 سكّر الموبايل', (<>
+        {narrates && <NarratorScript s={g} />}
         <div className="card-game text-center">
           <div className="text-6xl mb-3">📵</div>
           <p className="text-lg font-bold">خلص، عرفت دورك</p>
-          <p className="text-sm text-muted-foreground mt-1 mb-4">سكّر الموبايل، والراوي بيكمّل اللعبة</p>
+          <p className="text-sm text-muted-foreground mt-1 mb-4">{narrates ? 'احكي بالترتيب اللي فوق، وغمّض وفتّح معهم' : 'سكّر الموبايل، والراوي بيكمّل اللعبة'}</p>
           <button onClick={() => setPeek(true)} className="text-sm text-muted-foreground underline">👀 شوف كرتي مرة تانية</button>
         </div>
-      ));
+      </>), narratorFooter);
     }
     if (snap.cardsOnly && seen) return wrap('كرتك', <RoleCard me={mine} players={g.players} plain={g.plain} noIcons={g.noIcons} />,
       <button onClick={() => setPeek(false)} className="w-full btn-primary-game text-lg">🙈 خبّي كرتي</button>);

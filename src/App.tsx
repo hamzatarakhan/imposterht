@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { UpdateNotification } from "@/components/UpdateNotification";
 import Index from "./pages/Index";
+import Stats from "./pages/Stats";
 import NotFound from "./pages/NotFound";
 import { Maintenance, isMaintenance } from "@/components/Maintenance";
 
@@ -19,6 +20,7 @@ const App = () => isMaintenance ? <Maintenance /> : (
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Index />} />
+          <Route path="/stats" element={<Stats />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

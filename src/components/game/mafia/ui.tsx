@@ -5,10 +5,9 @@ import {
   MafiaPlayer, MafiaRole, MafiaState, MafiaAction, Ranking, ROLE_INFO, STEP_INFO, isMafia, nightSteps, rankOrder, pointsOf, winPoints, buildRoles, maxMafia, MAFIA_SPECIALS, TOWN_SPECIALS, NO_SHOT,
 } from '@/lib/mafia';
 import { fetchHistory, fetchRanking, GameRecord, pushResult } from '@/services/mafiaRankingService';
-import { hasArabicVoice, unlockSpeech } from './autoNarrator';
 import GroupManagementModal from '../GroupManagementModal';
 import type { PlayerGroup } from '@/hooks/useSavedGroups';
-import type { SavedPlayer } from '@/hooks/useSavedPlayers';
+import { rememberPlayers, type SavedPlayer } from '@/hooks/useSavedPlayers';
 
 export const useTap = () => {
   const { playSound, vibrate } = useSettings();
@@ -194,44 +193,23 @@ export const EndView: React.FC<{ s: MafiaState; ranking?: Ranking }> = ({ s, ran
   );
 };
 
-/** "Test the voice" button: plays a beep + an Arabic sentence and says how to fix it if the phone has no Arabic voice. */
-export const VoiceCheck: React.FC = () => {
-  const [status, setStatus] = React.useState<'idle' | 'ok' | 'noArabic' | 'noSpeech'>('idle');
-  const ua = navigator.userAgent;
-  const isIOS = /iphone|ipad|ipod/i.test(ua);
-  const steps = isIOS
-    ? 'الإعدادات ← تسهيلات الاستخدام ← المحتوى المنطوق ← الأصوات ← العربية ← نزّل صوت'
-    : /android/i.test(ua)
-      ? 'الإعدادات ← إدارة عامة / النظام ← تحويل النص إلى كلام ← المحرّك المفضّل: Google ← اللغة: العربية (ونزّل البيانات)'
-      : /mac/i.test(ua)
-        ? 'إعدادات النظام ← تسهيلات الاستخدام ← المحتوى المنطوق ← صوت النظام ← إدارة الأصوات ← العربية'
-        : 'إعدادات ويندوز ← الوقت واللغة ← الكلام ← إضافة أصوات ← العربية';
-  const test = async () => {
-    unlockSpeech('أهلين يا جماعة، أنا الراوي معكم. يلا نلعب مافيا! خمسة، أربعة، ثلاثة، اثنين، واحد');
-    if (!('speechSynthesis' in window)) return setStatus('noSpeech');
-    setStatus((await hasArabicVoice()) ? 'ok' : 'noArabic');
-  };
+/** What the narrator says, in order. Built from the roles dealt, never from who has them or who is alive, so a narrator who plays learns nothing. */
+export const NarratorScript: React.FC<{ s: MafiaState }> = ({ s }) => {
+  const steps = nightSteps({ players: s.players.map((p) => ({ ...p, alive: true })), night: 2 });
+  const row = (icon: string, text: string) => <li key={text} className="flex gap-2"><span>{icon}</span><span>{text}</span></li>;
   return (
-    <div className="space-y-2">
-      <button onClick={test} className="w-full py-2.5 rounded-xl bg-secondary font-bold text-sm">🔊 جرّب الصوت</button>
-      <p className="text-xs text-muted-foreground leading-relaxed">الراوي بيحكي تعليمات اللعبة لحاله. بيفضّل صوت أردني إذا موجود؛ نبرة الصوت حسب الأصوات المثبّتة على جهازك.</p>
-      {status === 'ok' && <p className="text-xs text-emerald-500 leading-relaxed">✅ جهازك فيه صوت عربي. إذا ما سمعت شي: علّي الصوت{isIOS ? '، وشيل الآيفون عن الصامت (الزر الجانبي)' : ''}.</p>}
-      {status === 'noArabic' && (
-        <p className="text-xs text-amber-500 leading-relaxed">
-          ⚠️ جهازك ما فيه صوت عربي، فرح يعدّ بالبيب ويكتب الكلام على الشاشة بس. لتشغيل الحكي: {steps}، وبعدين سكّر المتصفح وارجع افتحه.
-        </p>
-      )}
-      {status === 'noSpeech' && <p className="text-xs text-amber-500">⚠️ هالمتصفح ما بيدعم الحكي. جرّب Chrome أو Safari.</p>}
+    <div className="card-game text-start">
+      <h2 className="font-bold mb-1">🎙️ شو تحكي</h2>
+      <p className="text-xs text-muted-foreground mb-3">أول ليلة تعارف بس: الكل يغمّض، المافيا تفتّح وتشوف بعض وتغمّض، وبعدها الكل يفتّح. من الليلة الثانية:</p>
+      <ol className="space-y-2 text-sm">
+        {row('😴', 'الكل يغمّض عيونه')}
+        {steps.map((k) => row(STEP_INFO[k].icon, `${STEP_INFO[k].line} … ${STEP_INFO[k].who} ${k === 'kill' || k === 'protect' ? 'تغمّض' : 'يغمّض'}`))}
+        {row('☀️', 'الكل يفتّح عيونه')}
+        {row('🗳️', 'احكوا وصوّتوا مين يطلع')}
+      </ol>
     </div>
   );
 };
-
-/** What the auto narrator is saying right now, or the big countdown number. */
-export const VoiceBanner: React.FC<{ line: string; count: number | null }> = ({ line, count }) => (
-  <div className="rounded-xl bg-primary/10 text-center py-2 px-3 text-sm font-bold">
-    🔊 {count !== null ? <span className="text-2xl font-black text-primary">{count}</span> : line || 'الراوي الآلي شغّال'}
-  </div>
-);
 
 export const SheikhAnswer: React.FC<{ p: MafiaPlayer; plain?: boolean }> = ({ p, plain }) => (
   <div className={`card-game text-center text-xl font-black ${plain ? '' : isMafia(p) ? 'text-red-500' : 'text-emerald-500'}`}>
@@ -322,6 +300,7 @@ export function addToGroup(name: string, people: SavedPlayer[]) {
   for (const p of people) if (p.name.trim() && !members.some((m) => m.name.trim().toLowerCase() === p.name.trim().toLowerCase())) members.push({ name: p.name.trim(), avatar: p.avatar });
   const next = old ? groups.map((g) => (g === old ? { ...g, members } : g)) : [...groups, { id: `group_${Date.now()}`, name: name.trim(), members, createdAt: Date.now() }];
   try { localStorage.setItem(GROUPS_KEY, JSON.stringify(next)); } catch { /* private mode */ }
+  rememberPlayers(members);
 }
 
 /** Which group (شلة) is playing. Each group has its own ranking; picking one can also fill in its players. */

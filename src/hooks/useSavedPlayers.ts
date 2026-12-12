@@ -8,6 +8,24 @@ export interface SavedPlayer {
   avatar: string;
 }
 
+/** Adds people by name, skipping anyone already there. */
+function mergePlayers(current: SavedPlayer[], people: SavedPlayer[]): SavedPlayer[] {
+  const next = [...current];
+  for (const p of people) {
+    const name = p.name?.trim();
+    if (name && !next.some((x) => x.name.toLowerCase() === name.toLowerCase())) next.push({ name, avatar: p.avatar });
+  }
+  return next.slice(-MAX_SAVED_PLAYERS);
+}
+
+/** Same, straight to this phone's storage, for code outside React. */
+export function rememberPlayers(people: SavedPlayer[]) {
+  try {
+    const old = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(mergePlayers(Array.isArray(old) ? old : [], people)));
+  } catch { /* private mode */ }
+}
+
 export const useSavedPlayers = () => {
   const [savedPlayers, setSavedPlayers] = useState<SavedPlayer[]>([]);
 
@@ -20,6 +38,10 @@ export const useSavedPlayers = () => {
         if (Array.isArray(parsed)) {
           setSavedPlayers(parsed);
         }
+      } else {
+        // nothing saved yet: start from the people already in this phone's groups
+        const groups = JSON.parse(localStorage.getItem('imposter-saved-groups') || '[]');
+        if (Array.isArray(groups)) setSavedPlayers(mergePlayers([], groups.flatMap((g) => g.members ?? [])));
       }
     } catch (error) {
       console.error('Error loading saved players:', error);
