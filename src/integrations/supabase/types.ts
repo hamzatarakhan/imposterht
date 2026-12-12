@@ -10,10 +10,47 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.1"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
+      app_events: {
+        Row: {
+          created_at: string
+          detail: string | null
+          device_id: string | null
+          game: string | null
+          group_name: string | null
+          id: string
+          kind: string
+          players: number | null
+          user_name: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          detail?: string | null
+          device_id?: string | null
+          game?: string | null
+          group_name?: string | null
+          id?: string
+          kind: string
+          players?: number | null
+          user_name?: string | null
+        }
+        Update: {
+          created_at?: string
+          detail?: string | null
+          device_id?: string | null
+          game?: string | null
+          group_name?: string | null
+          id?: string
+          kind?: string
+          players?: number | null
+          user_name?: string | null
+        }
+        Relationships: []
+      }
       app_feedback: {
         Row: {
           app_version: string | null
@@ -25,6 +62,7 @@ export type Database = {
           submitter_name: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           app_version?: string | null
           created_at?: string
@@ -47,54 +85,6 @@ export type Database = {
         }
         Relationships: []
       }
-      app_sessions: {
-        Row: {
-          app_version: string | null
-          created_at: string
-          game_played: string | null
-          id: string
-          is_pwa: boolean | null
-          language: string | null
-          last_seen_at: string
-          referrer: string | null
-          session_key: string
-          user_agent: string | null
-          user_avatar: string | null
-          user_id: string | null
-          user_name: string | null
-        }
-        Insert: {
-          app_version?: string | null
-          created_at?: string
-          game_played?: string | null
-          id?: string
-          is_pwa?: boolean | null
-          language?: string | null
-          last_seen_at?: string
-          referrer?: string | null
-          session_key: string
-          user_agent?: string | null
-          user_avatar?: string | null
-          user_id?: string | null
-          user_name?: string | null
-        }
-        Update: {
-          app_version?: string | null
-          created_at?: string
-          game_played?: string | null
-          id?: string
-          is_pwa?: boolean | null
-          language?: string | null
-          last_seen_at?: string
-          referrer?: string | null
-          session_key?: string
-          user_agent?: string | null
-          user_avatar?: string | null
-          user_id?: string | null
-          user_name?: string | null
-        }
-        Relationships: []
-      }
       countries_burned: {
         Row: {
           country_name: string
@@ -102,6 +92,7 @@ export type Database = {
           id: string
           room_id: string
         }
+        ComputedFields: never
         Insert: {
           country_name: string
           created_at?: string
@@ -134,6 +125,7 @@ export type Database = {
           room_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -171,6 +163,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           code?: string
           created_at?: string
@@ -200,6 +193,7 @@ export type Database = {
           status: string
           template_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error_message?: string | null
@@ -232,6 +226,7 @@ export type Database = {
           transactional_email_ttl_minutes: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           auth_email_ttl_minutes?: number
           batch_size?: number
@@ -260,6 +255,7 @@ export type Database = {
           token: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -276,12 +272,6 @@ export type Database = {
         }
         Relationships: []
       }
-      mafia_results: {
-        Row: { created_at: string; group_name: string; id: string; player_name: string; won: boolean; winner: string | null }
-        Insert: { created_at?: string; group_name: string; id?: string; player_name: string; won: boolean; winner?: string | null }
-        Update: { created_at?: string; group_name?: string; id?: string; player_name?: string; won?: boolean }
-        Relationships: []
-      }
       guessing_players: {
         Row: {
           avatar: string
@@ -293,6 +283,7 @@ export type Database = {
           room_id: string
           wins: number
         }
+        ComputedFields: never
         Insert: {
           avatar?: string
           id?: string
@@ -348,6 +339,7 @@ export type Database = {
           updated_at: string
           voice_chat_enabled: boolean
         }
+        ComputedFields: never
         Insert: {
           categories?: string | null
           code?: string
@@ -384,6 +376,34 @@ export type Database = {
         }
         Relationships: []
       }
+      mafia_results: {
+        Row: {
+          created_at: string
+          group_name: string
+          id: string
+          player_name: string
+          winner: string | null
+          won: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          group_name: string
+          id?: string
+          player_name: string
+          winner?: string | null
+          won: boolean
+        }
+        Update: {
+          created_at?: string
+          group_name?: string
+          id?: string
+          player_name?: string
+          winner?: string | null
+          won?: boolean
+        }
+        Relationships: []
+      }
       room_players: {
         Row: {
           avatar: string
@@ -400,6 +420,7 @@ export type Database = {
           voted_for: string | null
           votes: number
         }
+        ComputedFields: never
         Insert: {
           avatar?: string
           has_seen_role?: boolean
@@ -472,6 +493,7 @@ export type Database = {
           word_guess_status: string | null
           word_guessed: boolean | null
         }
+        ComputedFields: never
         Insert: {
           categories?: string | null
           category?: string
@@ -530,6 +552,7 @@ export type Database = {
           metadata: Json | null
           reason: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -559,6 +582,7 @@ export type Database = {
           room_id: string | null
           wins: number | null
         }
+        ComputedFields: never
         Insert: {
           avatar?: string | null
           id?: string | null
@@ -612,6 +636,7 @@ export type Database = {
           updated_at: string | null
           voice_chat_enabled: boolean | null
         }
+        ComputedFields: never
         Insert: {
           categories?: string | null
           code?: string | null
@@ -656,40 +681,10 @@ export type Database = {
           player_id: string | null
           player_order: number | null
           room_id: string | null
-          score: number | null
           voted_for: string | null
           votes: number | null
         }
-        Insert: {
-          avatar?: string | null
-          has_seen_role?: boolean | null
-          id?: string | null
-          is_host?: boolean | null
-          is_imposter?: never
-          joined_at?: string | null
-          name?: string | null
-          player_id?: string | null
-          player_order?: number | null
-          room_id?: string | null
-          score?: number | null
-          voted_for?: string | null
-          votes?: number | null
-        }
-        Update: {
-          avatar?: string | null
-          has_seen_role?: boolean | null
-          id?: string | null
-          is_host?: boolean | null
-          is_imposter?: never
-          joined_at?: string | null
-          name?: string | null
-          player_id?: string | null
-          player_order?: number | null
-          room_id?: string | null
-          score?: number | null
-          voted_for?: string | null
-          votes?: number | null
-        }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "room_players_room_id_fkey"
@@ -731,6 +726,7 @@ export type Database = {
           word_guess_status: string | null
           word_guessed: boolean | null
         }
+        ComputedFields: never
         Insert: {
           categories?: string | null
           category?: string | null
@@ -789,49 +785,6 @@ export type Database = {
         Args: { p_host_id: string; p_name: string; p_room_id: string }
         Returns: string
       }
-      admin_read_feedback: {
-        Args: { p_limit?: number; p_pin: string }
-        Returns: {
-          app_version: string | null
-          created_at: string
-          id: string
-          improvement_text: string | null
-          rating: string
-          rounds_completed: number | null
-          submitter_name: string | null
-          user_id: string | null
-        }[]
-        SetofOptions: {
-          from: "*"
-          to: "app_feedback"
-          isOneToOne: false
-          isSetofReturn: true
-        }
-      }
-      admin_read_sessions: {
-        Args: { p_limit?: number; p_pin: string }
-        Returns: {
-          app_version: string | null
-          created_at: string
-          game_played: string | null
-          id: string
-          is_pwa: boolean | null
-          language: string | null
-          last_seen_at: string
-          referrer: string | null
-          session_key: string
-          user_agent: string | null
-          user_avatar: string | null
-          user_id: string | null
-          user_name: string | null
-        }[]
-        SetofOptions: {
-          from: "*"
-          to: "app_sessions"
-          isOneToOne: false
-          isSetofReturn: true
-        }
-      }
       calculate_winner_secure:
         | { Args: { p_room_id: string }; Returns: string }
         | {
@@ -847,9 +800,23 @@ export type Database = {
         }
         Returns: boolean
       }
-      cleanup_old_countries_rooms: { Args: never; Returns: undefined }
-      cleanup_old_guessing_rooms: { Args: never; Returns: undefined }
-      cleanup_old_rooms: { Args: never; Returns: undefined }
+      cleanup_old_countries_rooms: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      cleanup_old_guessing_rooms: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      cleanup_old_rooms: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      count_guessing_room_players: {
+        Args: { p_room_id: string }
+        Returns: number
+      }
+      count_room_players: { Args: { p_room_id: string }; Returns: number }
       delete_countries_room: {
         Args: { p_host_id: string; p_room_id: string }
         Returns: boolean
@@ -870,7 +837,7 @@ export type Database = {
         Args: { payload: Json; queue_name: string }
         Returns: number
       }
-      generate_room_code: { Args: never; Returns: string }
+      generate_room_code: { Args: Record<PropertyKey, never>; Returns: string }
       get_finished_game_word: { Args: { p_room_id: string }; Returns: string }
       get_guessing_round_words: {
         Args: { p_room_id: string }
@@ -906,6 +873,14 @@ export type Database = {
         Args: { p_player_id: string; p_room_id: string }
         Returns: string
       }
+      kick_player_secure: {
+        Args: {
+          p_host_player_id: string
+          p_room_id: string
+          p_target_player_id: string
+        }
+        Returns: boolean
+      }
       leave_guessing_room: {
         Args: { p_player_id: string; p_room_id: string }
         Returns: boolean
@@ -913,21 +888,6 @@ export type Database = {
       leave_room_secure: {
         Args: { p_player_id: string; p_room_id: string }
         Returns: boolean
-      }
-      log_app_session: {
-        Args: {
-          p_app_version?: string
-          p_game_played?: string
-          p_is_pwa?: boolean
-          p_language?: string
-          p_referrer?: string
-          p_session_key: string
-          p_user_agent?: string
-          p_user_avatar?: string
-          p_user_id?: string
-          p_user_name?: string
-        }
-        Returns: string
       }
       mark_guessing_draw: {
         Args: { p_host_player_id: string; p_room_id: string }
@@ -1045,10 +1005,6 @@ export type Database = {
         }
         Returns: boolean
       }
-      kick_player_secure: {
-        Args: { p_host_player_id: string; p_room_id: string; p_target_player_id: string }
-        Returns: boolean
-      }
       submit_word_guess: {
         Args: { p_guessed_word: string; p_player_id: string; p_room_id: string }
         Returns: boolean
@@ -1112,12 +1068,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1141,11 +1097,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1166,11 +1122,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1191,11 +1147,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1208,11 +1164,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
