@@ -17,10 +17,12 @@ export const savedName = (): string | null => {
   } catch { return null; }
 };
 
-/** Fire-and-forget usage log (app_events): which game was opened, Mafia group and player count. Never blocks the app. */
-export function logEvent(kind: 'open_game' | 'mafia_game', e: { game?: string; group_name?: string | null; players?: number; detail?: string } = {}) {
-  if (typeof window !== 'undefined' && /^(localhost|127\.)/.test(location.hostname)) return; // ponytail: dev runs don't count
-  void (supabase.from as unknown as (t: string) => { insert: (r: object) => Promise<unknown> })('app_events')
-    .insert({ kind, device_id: deviceId(), user_name: savedName(), game: e.game ?? null, group_name: e.group_name?.trim() || null, players: e.players ?? null, detail: e.detail ?? null })
-    .catch(() => {});
+/** Fire-and-forget usage log (app_events): which game was opened, Mafia group and player count. Must never break the tap that called it. */
+export async function logEvent(kind: 'open_game' | 'mafia_game', e: { game?: string; group_name?: string | null; players?: number; detail?: string } = {}) {
+  if (/^(localhost|127\.)/.test(location.hostname)) return; // ponytail: dev runs don't count
+  try {
+    // a query has no .catch() and is only sent once awaited
+    await (supabase as unknown as { from: (t: string) => { insert: (r: object) => PromiseLike<unknown> } }).from('app_events')
+      .insert({ kind, device_id: deviceId(), user_name: savedName(), game: e.game ?? null, group_name: e.group_name?.trim() || null, players: e.players ?? null, detail: e.detail ?? null });
+  } catch { /* usage numbers only */ }
 }
