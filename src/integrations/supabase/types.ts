@@ -423,6 +423,66 @@ export type Database = {
         }
         Relationships: []
       }
+      push_calls: {
+        Row: {
+          group_key: string
+          last_sent: string
+        }
+        ComputedFields: never
+        Insert: {
+          group_key: string
+          last_sent?: string
+        }
+        Update: {
+          group_key?: string
+          last_sent?: string
+        }
+        Relationships: []
+      }
+      push_config: {
+        Row: {
+          id: boolean
+          private_key: string
+          public_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          private_key: string
+          public_key: string
+        }
+        Update: {
+          id?: boolean
+          private_key?: string
+          public_key?: string
+        }
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          group_key: string
+          p256dh: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          group_key: string
+          p256dh: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          group_key?: string
+          p256dh?: string
+        }
+        Relationships: []
+      }
       room_players: {
         Row: {
           avatar: string
