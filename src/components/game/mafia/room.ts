@@ -10,7 +10,9 @@ export interface Snapshot { lobby: Lobbyist[]; game: MafiaState | null; seen: st
   /** id of the person who narrates (see NarratorMode for what they get) */
   narrator?: string;
   /** shown read-only on every phone in the lobby: the room creator and the ranking's group */
-  host?: Lobbyist; group?: string }
+  host?: Lobbyist; group?: string;
+  /** the group's alert key (see roomPushService) */
+  groupKey?: string }
 
 export const NARRATOR_NAME: Record<NarratorMode, string> = { plays: '🎭 راوي لاعب', stands: '🎙️ قائد اللعبة' };
 export const narratorMode = (s: Pick<Snapshot, 'mode'>): NarratorMode => s.mode ?? 'plays';

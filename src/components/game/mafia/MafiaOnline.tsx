@@ -8,7 +8,9 @@ import { useSavedPlayers } from '@/hooks/useSavedPlayers';
 import {
   MafiaAction, MafiaRole, MIN_PLAYERS, NO_SHOT, ROLE_INFO, STEP_INFO, isMafia, mafiaDecision, mafiaReducer, newGame, nightSteps, fitRoles, voteResult,
 } from '@/lib/mafia';
+import { adoptGroupKey, groupKey } from '@/services/roomPushService';
 import QRCodeModal from '../QRCodeModal';
+import { CallGroup, NotifyMe } from './RoomAlerts';
 import { DayInfo, EndView, NoShotButton, DEFAULT_LOOK, GroupPicker, RankingView, HistoryView, WinnerButtons, loadGroup, loadMe, recordResult, saveMe, useRanking, OutCard, PlayerGrid, RoleCard, RoleEditor, SheikhAnswer, Shell, NarratorScript, useTap } from './ui';
 import { Lobbyist, NarratorMode, Snapshot, NARRATOR_NAME, narratorMode } from './room';
 
@@ -19,6 +21,7 @@ import { Lobbyist, NarratorMode, Snapshot, NARRATOR_NAME, narratorMode } from '.
 interface HostSnap extends Snapshot {
   auto: Lobbyist | null; // the creator plays and the phone narrates
   bots: Lobbyist[]; // 🧪 test players run by the creator's phone
+  called?: string; // the group already told that this room is open
 }
 interface Act { from: string; kind: 'seen' | 'pick' | 'vote' | 'boy' | 'finish'; idx?: number; win?: 'mafia' | 'town' }
 
@@ -215,7 +218,7 @@ export const MafiaHost: React.FC<{ code: string; onQuit: () => void }> = ({ code
 
   useEffect(() => {
     const host = myName.trim() ? { id: me.id, name: myName.trim(), avatar: myAvatar } : undefined;
-    setSnap((sn) => ({ ...sn, host, ranking, group: group.trim() || undefined }));
+    setSnap((sn) => ({ ...sn, host, ranking, group: group.trim() || undefined, groupKey: group.trim() ? groupKey(group) : undefined }));
   }, [myName, myAvatar, ranking, group, me.id]);
 
   const mode = narratorMode(snap);
@@ -298,6 +301,7 @@ export const MafiaHost: React.FC<{ code: string; onQuit: () => void }> = ({ code
         </div>
       </div>
       <QRCodeModal isOpen={showQR} onClose={() => setShowQR(false)} url={link} />
+      {group.trim() && <CallGroup group={group.trim()} code={code} host={myName.trim()} link={link} called={snap.called} onCalled={(called) => setSnap((sn) => ({ ...sn, called }))} />}
 
       <div className="card-game space-y-3">
         <h2 className="font-bold">{stands === me.id ? '🎙️ إنت قائد اللعبة' : '🙋 إنت كمان بتلعب'}</h2>
@@ -362,6 +366,7 @@ export const MafiaHost: React.FC<{ code: string; onQuit: () => void }> = ({ code
       <GroupPicker group={group} setGroup={setGroup} people={people.filter((p) => !p.id.startsWith('bot-'))} />
       <RankingView ranking={ranking} group={group.trim()} />
       <HistoryView group={group.trim()} refresh={ranking} />
+      {group.trim() && <NotifyMe group={group.trim()} groupKey={groupKey(group)} />}
     </Shell>
   );
 };
@@ -450,6 +455,7 @@ const PlayerView: React.FC<{
       <p className="text-sm text-muted-foreground mt-1">استنى صاحب الغرفة يوزّع الكروت</p>
       {snap.narrator === myId && <p className="text-sm font-bold text-primary mt-3">{narratorMode(snap) === 'plays' ? '🎭 إنت راوي لاعب: بتاخد كرت زيهم، وبيطلعلك هون شو تحكي' : '🎙️ إنت قائد اللعبة: ما رح تاخد كرت، ورح تشوف أدوار الكل هون'}</p>}
     </div>
+    {snap.group && snap.groupKey && <NotifyMe group={snap.group} groupKey={snap.groupKey} />}
     <RoomPeople snap={snap} myId={myId} />
     <RankingView ranking={snap.ranking} group={snap.group} />
   </>));
@@ -537,6 +543,7 @@ export const MafiaPlayerScreen: React.FC<{ code: string; name: string; avatar: s
   const me = useMemo(() => ({ id: tabId(), name, avatar }), [name, avatar]);
   const [snap, setSnap] = useState<Snapshot | null>(null);
   const { connected, send } = useChannel(code, me, { onState: setSnap });
+  useEffect(() => { if (snap?.group && snap.groupKey) adoptGroupKey(snap.group, snap.groupKey); }, [snap?.group, snap?.groupKey]);
   return (
     <PlayerView snap={snap} myId={me.id} connected={connected} onQuit={onQuit} hello={{ name, avatar, code }}
       act={(kind, idx, win) => { tap(); send('act', { from: me.id, kind, idx, win } satisfies Act); }} />

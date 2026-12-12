@@ -20,3 +20,6 @@ verify_jwt = false
 
 [functions.app-stats]
 verify_jwt = false
+
+[functions.room-push]
+verify_jwt = false

@@ -115,3 +115,27 @@ self.addEventListener('fetch', (event) => {
     return networkFirst(event.request);
   })());
 });
+
+// "The room is open" alerts (supabase/functions/room-push)
+self.addEventListener('push', (event) => {
+  let d = {};
+  try { d = event.data.json(); } catch { /* empty push */ }
+  event.waitUntil(self.registration.showNotification(d.title || '🔪 المافيا', {
+    body: d.body || 'الغرفة مفتوحة، يلا فوتوا!',
+    icon: '/favicon.png', dir: 'rtl', lang: 'ar',
+    tag: 'mafia-room', renotify: true, // a newer room replaces the old alert
+    data: { url: d.code ? `/?mafia=${encodeURIComponent(d.code)}` : '/' },
+  }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = event.notification.data?.url || '/';
+  event.waitUntil((async () => {
+    const [open] = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    if (open) {
+      try { await open.focus(); await open.navigate(url); return; } catch { /* not ours to navigate: open a new one */ }
+    }
+    await self.clients.openWindow(url);
+  })());
+});
