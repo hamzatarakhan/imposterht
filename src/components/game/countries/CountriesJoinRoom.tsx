@@ -4,7 +4,7 @@ import { useSettings } from '@/context/SettingsContext';
 import { ArrowRight, Loader2 } from 'lucide-react';
 
 const CountriesJoinRoom: React.FC = () => {
-  const { joinRoom, setScreen, pendingJoinCode, clearPendingJoinCode } = useCountries();
+  const { joinRoom, leaveRoom, pendingJoinCode, clearPendingJoinCode } = useCountries();
   const { playSound, vibrate } = useSettings();
   const [code, setCode] = useState(pendingJoinCode || '');
   const [loading, setLoading] = useState(false);
@@ -46,7 +46,7 @@ const CountriesJoinRoom: React.FC = () => {
 
       <div className="relative z-10 w-full max-w-sm">
         <button
-          onClick={() => { playSound('click'); vibrate(30); setScreen('countriesModeSelect'); }}
+          onClick={() => { playSound('click'); vibrate(30); void leaveRoom(); }}
           className="icon-btn mb-8"
         >
           <ArrowRight size={20} />

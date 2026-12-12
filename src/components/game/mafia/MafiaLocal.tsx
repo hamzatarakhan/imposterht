@@ -37,8 +37,10 @@ const MafiaLocal: React.FC<{ onQuit: () => void }> = ({ onQuit }) => {
     if (reveal) {
       const p = game.players[reveal.i];
       const next = () => { tap(); setReveal(reveal.i + 1 < game.players.length ? { i: reveal.i + 1, shown: false } : null); };
+      // back: hide the card, then the player before, then the names
+      const back = () => { tap(); if (reveal.shown) setReveal({ i: reveal.i, shown: false }); else if (reveal.i) setReveal({ i: reveal.i - 1, shown: false }); else setGame(null); };
       return (
-        <Shell title="توزيع الكروت" onBack={onQuit}>
+        <Shell title="توزيع الكروت" onBack={back}>
           <div className="text-center text-sm text-muted-foreground font-bold">{reveal.i + 1} / {game.players.length}</div>
           {!reveal.shown ? (
             <div className="card-game text-center">
@@ -56,7 +58,8 @@ const MafiaLocal: React.FC<{ onQuit: () => void }> = ({ onQuit }) => {
       );
     }
     const restart = () => setGame(null);
-    return <CardsOnlyView s={game} onFinish={(win) => dispatch({ type: 'finish', win })} onQuit={onQuit} onRestart={restart} ranking={ranking} />;
+    const back = () => { tap(); if (game.phase.t === 'end') restart(); else setReveal({ i: game.players.length - 1, shown: false }); };
+    return <CardsOnlyView s={game} onFinish={(win) => dispatch({ type: 'finish', win })} onQuit={back} onRestart={restart} ranking={ranking} />;
   }
 
   const add = () => {

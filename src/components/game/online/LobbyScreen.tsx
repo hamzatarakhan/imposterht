@@ -10,7 +10,7 @@ import { usePresence } from '@/context/PresenceContext';
 import PresenceDot, { AwayLabel } from '@/components/game/PresenceDot';
 
 const LobbyScreen: React.FC = () => {
-  const { room, players, isHost, currentPlayer, startGame, leaveRoom } = useOnlineGame();
+  const { room, players, isHost, currentPlayer, startGame, backToForm } = useOnlineGame();
   const { playSound, vibrate } = useSettings();
   const { activeSpeakers } = useActiveSpeakers();
   const { awayPlayers } = usePresence();
@@ -81,7 +81,7 @@ const LobbyScreen: React.FC = () => {
   const handleLeave = async () => {
     playSound('click');
     vibrate(50);
-    await leaveRoom();
+    await backToForm();
   };
 
   const handleEditPlayer = (playerId: string, name: string, avatar: string) => {

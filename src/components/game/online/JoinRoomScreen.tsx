@@ -51,8 +51,10 @@ const JoinRoomScreen: React.FC = () => {
       // If came from link, go to mode select instead
       setIsFromLink(false);
       setCode('');
+      setScreen('modeSelect');
+      return;
     }
-    setScreen('modeSelect');
+    setScreen('createRoom'); // this form opens from there
   };
 
   const handleCreateInstead = () => {

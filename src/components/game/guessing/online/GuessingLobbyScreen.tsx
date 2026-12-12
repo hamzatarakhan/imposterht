@@ -9,7 +9,7 @@ import { usePresence } from '@/context/PresenceContext';
 import PresenceDot, { AwayLabel } from '@/components/game/PresenceDot';
 
 const GuessingLobbyScreen: React.FC = () => {
-  const { room, players, isHost, currentPlayer, startGame, leaveRoom } = useOnlineGuessing();
+  const { room, players, isHost, currentPlayer, startGame, backToForm } = useOnlineGuessing();
   const { playSound, vibrate } = useSettings();
   const { activeSpeakers } = useActiveSpeakers();
   const { awayPlayers } = usePresence();
@@ -45,7 +45,7 @@ const GuessingLobbyScreen: React.FC = () => {
 
   const handleLeave = async () => {
     playSound('click'); vibrate(30);
-    await leaveRoom();
+    await backToForm();
   };
 
   const handleEditPlayer = (playerId: string, name: string) => {
@@ -78,7 +78,7 @@ const GuessingLobbyScreen: React.FC = () => {
       <div className="absolute inset-0 bg-gradient-to-br from-background via-card/30 to-background" />
 
       <div className="screen-header px-5 flex items-center gap-3">
-        <button onClick={async () => { playSound('click'); await leaveRoom(); }}
+        <button onClick={async () => { playSound('click'); await backToForm(); }}
           className="icon-btn">
           <ArrowRight size={20} />
         </button>

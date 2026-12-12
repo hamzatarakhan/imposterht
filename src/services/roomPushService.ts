@@ -75,8 +75,6 @@ export function adoptGroupKey(group: string, key: string) {
   if (alertsOn(group) && read(ON)[norm(group)] !== key) void register(group, key).catch(() => {});
 }
 
-/** How many other phones in the group have alerts on; null if the server can't be reached. */
-export const countAlerts = async (group: string) => (await call({ action: 'count', group: groupKey(group), endpoint: (await current())?.endpoint }))?.count ?? null;
 /** Tells the group the room is open. Returns how many phones got it; null if it failed. */
 export const callGroup = async (group: string, code: string, host: string) =>
   (await call({ action: 'notify', group: groupKey(group), name: group.trim(), code, host, endpoint: (await current())?.endpoint }))?.sent ?? null;

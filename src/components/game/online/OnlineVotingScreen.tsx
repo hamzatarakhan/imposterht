@@ -8,7 +8,7 @@ import { usePresence } from '@/context/PresenceContext';
 import PresenceDot from '@/components/game/PresenceDot';
 
 const OnlineVotingScreen: React.FC = () => {
-  const { room, players, currentPlayer, submitVote, calculateWinner, setScreen } = useOnlineGame();
+  const { room, players, currentPlayer, submitVote, calculateWinner, backToForm } = useOnlineGame();
   const { playSound, vibrate } = useSettings();
   const { activeSpeakers } = useActiveSpeakers();
   const { awayPlayers } = usePresence();
@@ -61,7 +61,7 @@ const OnlineVotingScreen: React.FC = () => {
   const handleBack = () => {
     playSound('click');
     vibrate(30);
-    setScreen('onlineDiscussion');
+    void backToForm(); // the whole room is voting, there's no discussion to go back to
   };
 
   const votedCount = players.filter(p => p.voted_for !== null).length;

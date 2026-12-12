@@ -10,7 +10,7 @@ import { SavedPlayer } from '@/hooks/useSavedPlayers';
 
 const SetupScreen: React.FC = () => {
   const { 
-    setScreen, 
+    goBack,
     playerCount, 
     setPlayerCount, 
     imposterCount, 
@@ -107,7 +107,7 @@ const SetupScreen: React.FC = () => {
   const handleBack = () => {
     playSound('click');
     vibrate(30);
-    setScreen('home');
+    goBack();
   };
 
   return (

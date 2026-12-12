@@ -9,7 +9,7 @@ import SpectatorShareButton from './SpectatorShareButton';
 import { GUESSING_CATEGORIES, GuessingCategory } from '@/data/guessingWords';
 
 const GuessingOnlineFinalResultScreen: React.FC = () => {
-  const { room, players, isHost, leaveRoom, resetOnlineGuessing, replayRoom, setScreen } = useOnlineGuessing();
+  const { room, players, isHost, leaveRoom, backToForm, resetOnlineGuessing, replayRoom, setScreen } = useOnlineGuessing();
   const { setScreen: setMainScreen } = useGame();
   const { playSound, vibrate } = useSettings();
   const { notifyRoundCompleted } = useFeedbackTrigger();
@@ -91,7 +91,7 @@ const GuessingOnlineFinalResultScreen: React.FC = () => {
 
       {/* Header */}
       <div className="relative z-20 bg-background/80 backdrop-blur-md px-3 py-2.5 flex items-center gap-2">
-        <button onClick={handleBackToHub}
+        <button onClick={() => { playSound('click'); void backToForm(); }}
           className="shrink-0 p-1.5 rounded-lg bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors">
           <ArrowRight size={20} />
         </button>

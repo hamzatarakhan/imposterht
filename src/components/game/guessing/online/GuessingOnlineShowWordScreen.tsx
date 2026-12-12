@@ -6,7 +6,7 @@ import SpectatorShareButton from './SpectatorShareButton';
 import { getRoundCategoryId, getCategoryMeta } from '@/lib/guessingRoundCategory';
 
 const GuessingOnlineShowWordScreen: React.FC = () => {
-  const { room, currentPlayer, setScreen, leaveRoom } = useOnlineGuessing();
+  const { room, currentPlayer, setScreen, backToForm } = useOnlineGuessing();
   const { playSound, vibrate } = useSettings();
 
   if (!room || !currentPlayer) return null;
@@ -15,7 +15,7 @@ const GuessingOnlineShowWordScreen: React.FC = () => {
     <div className="min-h-screen flex flex-col relative">
       <div className="absolute inset-0 bg-gradient-to-br from-background via-card/30 to-background" />
       <div className="screen-header px-5 flex items-center gap-3">
-        <button onClick={async () => { playSound('click'); await leaveRoom(); }}
+        <button onClick={async () => { playSound('click'); await backToForm(); }}
           className="icon-btn">
           <ArrowRight size={20} />
         </button>

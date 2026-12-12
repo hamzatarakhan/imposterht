@@ -5,7 +5,7 @@ import { useSettings } from '@/context/SettingsContext';
 import { Smartphone, Wifi, ArrowRight, Users, Globe } from 'lucide-react';
 
 const ModeSelectScreen: React.FC = () => {
-  const { setScreen: setGameScreen } = useGame();
+  const { setScreen: setGameScreen, goBack } = useGame();
   const { setScreen: setOnlineScreen } = useOnlineGame();
   const { playSound, vibrate } = useSettings();
 
@@ -24,7 +24,7 @@ const ModeSelectScreen: React.FC = () => {
   const handleBack = () => {
     playSound('click');
     vibrate(30);
-    setGameScreen('home');
+    goBack();
   };
 
   return (

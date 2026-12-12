@@ -29,7 +29,7 @@ interface PlayerData {
 }
 
 const PlayerNamesScreen: React.FC = () => {
-  const { playerCount, setScreen, startGame } = useGame();
+  const { playerCount, goBack, startGame } = useGame();
   const { playSound, vibrate } = useSettings();
   const { savedPlayers, addPlayers, removePlayer, clearAllPlayers } = useSavedPlayers();
   const [playerData, setPlayerData] = useState<PlayerData[]>(
@@ -143,9 +143,10 @@ const PlayerNamesScreen: React.FC = () => {
   };
 
   const handleBack = () => {
+    if (currentIndex > 0) { handlePrevious(); return; } // one player back first
     playSound('click');
     vibrate(30);
-    setScreen('setup');
+    goBack();
   };
 
   const handleAvatarPickerToggle = () => {

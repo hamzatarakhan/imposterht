@@ -1,3 +1,4 @@
+import { confirmLeave } from '@/lib/confirmLeave';
 import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
 import { Room, RoomPlayer, OnlineGameScreen } from '@/types/online';
 import * as roomService from '@/services/roomService';
@@ -33,6 +34,7 @@ interface OnlineGameContextType extends OnlineGameState {
   submitVote: (votedForPlayerId: string) => Promise<void>;
   calculateWinner: () => Promise<void>;
   leaveRoom: () => Promise<void>;
+  backToForm: () => Promise<void>;
   restartGame: () => Promise<boolean>;
   resetOnlineGame: () => void;
   clearPendingJoinCode: () => void;
@@ -353,6 +355,14 @@ export const OnlineGameProvider: React.FC<{ children: ReactNode }> = ({ children
     });
   }, [state.room, state.isHost, state.myPlayerId]);
 
+  /** Back from a room: leaves it, to the form it was opened from. Asks first when that would hurt a room with people in it. */
+  const backToForm = useCallback(async (): Promise<void> => {
+    const { isHost, players, room } = state;
+    if (!confirmLeave(isHost, players.length, room?.status)) return;
+    await leaveRoom();
+    setScreen(isHost ? 'createRoom' : 'joinRoom');
+  }, [state, leaveRoom, setScreen]);
+
   const resetOnlineGame = useCallback(() => {
     setState(prev => ({
       ...initialState,
@@ -378,6 +388,7 @@ export const OnlineGameProvider: React.FC<{ children: ReactNode }> = ({ children
         submitVote,
         calculateWinner,
         leaveRoom,
+        backToForm,
         restartGame: restartGameHandler,
         resetOnlineGame,
         clearPendingJoinCode,

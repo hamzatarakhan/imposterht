@@ -53,7 +53,7 @@ const MafiaGame: React.FC = () => {
 
   if (mode.t === 'local') return <MafiaLocal onQuit={toMenu} />;
   if (mode.t === 'host') return <MafiaHost code={mode.code} onQuit={toMenu} />;
-  if (mode.t === 'player') return <MafiaPlayerScreen code={mode.code} name={mode.name} avatar={mode.avatar} onQuit={toMenu} />;
+  if (mode.t === 'player') return <MafiaPlayerScreen code={mode.code} name={mode.name} avatar={mode.avatar} onQuit={() => { tap(); setMode({ t: 'join', code: mode.code }); }} />;
 
   if (mode.t === 'join') {
     const c = (mode.code || code).trim().toUpperCase();

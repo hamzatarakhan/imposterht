@@ -8,7 +8,7 @@ import PresenceDot from '@/components/game/PresenceDot';
 import SpectatorShareButton from './SpectatorShareButton';
 
 const GuessingOnlineRoundResultScreen: React.FC = () => {
-  const { room, players, isHost, nextRound, leaveRoom } = useOnlineGuessing();
+  const { room, players, isHost, nextRound, leaveRoom, backToForm } = useOnlineGuessing();
   const { playSound, vibrate } = useSettings();
   const [words, setWords] = useState<{ player1_word: string; player2_word: string } | null>(null);
   const [navigating, setNavigating] = useState(false);
@@ -53,7 +53,7 @@ const GuessingOnlineRoundResultScreen: React.FC = () => {
 
       {/* Header */}
       <div className="relative z-20 bg-background/80 backdrop-blur-md px-3 py-2.5 flex items-center gap-2">
-        <button onClick={async () => { playSound('click'); await leaveRoom(); }}
+        <button onClick={() => { playSound('click'); void backToForm(); }}
           className="shrink-0 p-1.5 rounded-lg bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors">
           <ArrowRight size={20} />
         </button>

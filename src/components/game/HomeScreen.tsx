@@ -29,7 +29,7 @@ import {
 } from "@/components/ui/alert-dialog";
 
 const HomeScreen: React.FC = () => {
-  const { setScreen } = useGame();
+  const { setScreen, goBack } = useGame();
   const { playSound, vibrate } = useSettings();
   const { savedPlayers, addPlayers, removePlayer, clearAllPlayers } = useSavedPlayers();
   const { isInstallable, installApp } = usePWAInstall();
@@ -135,7 +135,7 @@ const HomeScreen: React.FC = () => {
 
       {/* Header: back, title, actions */}
       <div className="screen-header px-5 flex items-center gap-3">
-        <button onClick={() => { playSound('click'); vibrate(30); setScreen('hub'); }} className="icon-btn" aria-label="رجوع">
+        <button onClick={() => { playSound('click'); vibrate(30); goBack(); }} className="icon-btn" aria-label="رجوع">
           <ArrowRight size={20} />
         </button>
         <h1 className="screen-title flex-1">الإمبوستر</h1>

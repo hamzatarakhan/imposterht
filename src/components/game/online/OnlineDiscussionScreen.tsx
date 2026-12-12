@@ -6,7 +6,7 @@ import OnlineRestartButton from './OnlineRestartButton';
 import * as roomService from '@/services/roomService';
 
 const OnlineDiscussionScreen: React.FC = () => {
-  const { room, players, isHost, setScreen, leaveRoom, startDiscussion, restartGame } = useOnlineGame();
+  const { room, players, isHost, setScreen, backToForm, startDiscussion, restartGame } = useOnlineGame();
   const { playSound, vibrate } = useSettings();
   
   const [timeLeft, setTimeLeft] = useState(room?.discussion_time || 90);
@@ -86,7 +86,7 @@ const OnlineDiscussionScreen: React.FC = () => {
   const handleBack = async () => {
     playSound('click');
     vibrate(30);
-    await leaveRoom();
+    await backToForm();
   };
 
   const handlePlayPause = useCallback(async () => {

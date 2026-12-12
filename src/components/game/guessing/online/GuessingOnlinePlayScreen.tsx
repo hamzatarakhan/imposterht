@@ -9,7 +9,7 @@ import SpectatorShareButton from './SpectatorShareButton';
 import { getRoundCategoryId, getCategoryMeta } from '@/lib/guessingRoundCategory';
 
 const GuessingOnlinePlayScreen: React.FC = () => {
-  const { room, players, isHost, markWinner, markDraw, changeWords, currentPlayer, leaveRoom } = useOnlineGuessing();
+  const { room, players, isHost, markWinner, markDraw, changeWords, currentPlayer, leaveRoom, backToForm, setScreen } = useOnlineGuessing();
   const { playSound, vibrate } = useSettings();
   const [myWord, setMyWord] = useState<string | null>(null);
   const [changingWords, setChangingWords] = useState(false);
@@ -85,7 +85,7 @@ const GuessingOnlinePlayScreen: React.FC = () => {
       <div className="min-h-[100dvh] flex flex-col">
         <div className="absolute inset-0 bg-gradient-to-br from-background via-card/30 to-background pointer-events-none" />
         <div className="screen-header px-5 flex items-center gap-3">
-          <button onClick={async () => { playSound('click'); await leaveRoom(); }}
+          <button onClick={() => { playSound('click'); void backToForm(); }}
             className="icon-btn">
             <ArrowRight size={20} />
           </button>
@@ -114,7 +114,7 @@ const GuessingOnlinePlayScreen: React.FC = () => {
       <div className="min-h-[100dvh] flex flex-col">
         <div className="absolute inset-0 bg-gradient-to-br from-background via-card/30 to-background pointer-events-none" />
         <div className="screen-header px-5 flex items-center gap-3">
-          <button onClick={async () => { playSound('click'); await leaveRoom(); }}
+          <button onClick={() => { playSound('click'); setScreen('guessingOnlineShowWord'); }}
             className="icon-btn">
             <ArrowRight size={20} />
           </button>
@@ -146,7 +146,7 @@ const GuessingOnlinePlayScreen: React.FC = () => {
 
       {/* Header */}
       <div className="relative z-20 bg-background/80 backdrop-blur-md px-3 py-2 flex items-center gap-2">
-        <button onClick={async () => { playSound('click'); await leaveRoom(); }}
+        <button onClick={() => { playSound('click'); setScreen('guessingOnlineShowWord'); }}
           className="shrink-0 p-1.5 rounded-lg bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors">
           <ArrowRight size={20} />
         </button>

@@ -4,7 +4,7 @@ import { useSettings } from '@/context/SettingsContext';
 import { ArrowRight, Volume2, VolumeX, Moon, Sun, Vibrate } from 'lucide-react';
 
 const SettingsScreen: React.FC = () => {
-  const { setScreen } = useGame();
+  const { goBack } = useGame();
   const { 
     soundEnabled, 
     vibrationEnabled, 
@@ -52,7 +52,7 @@ const SettingsScreen: React.FC = () => {
             onClick={() => {
               playSound('click');
               vibrate(30);
-              setScreen('hub');
+              goBack();
             }}
             className="icon-btn"
           >

@@ -52,6 +52,7 @@ interface GameState {
   imposterCount: number;
   categories: Category[];
   customWords: string[];
+  trail: GameScreen[];
   players: Player[];
   playerNames: string[];
   currentPlayerIndex: number;
@@ -66,6 +67,13 @@ interface GameState {
   wordGuessed: boolean | null;
 }
 
+/** The screens behind this one. Opening one that's already behind us goes back to it, so it never loops. */
+export const nextTrail = (trail: GameScreen[], s: GameScreen): GameScreen[] => {
+  if (s === 'hub') return ['hub'];
+  const at = trail.indexOf(s);
+  return at >= 0 ? trail.slice(0, at + 1) : [...trail, s];
+};
+
 interface PlayerData {
   name: string;
   avatar: string;
@@ -73,6 +81,8 @@ interface PlayerData {
 
 interface GameContextType extends GameState {
   setScreen: (screen: GameScreen) => void;
+  /** One screen back, to where this one was opened from. */
+  goBack: () => void;
   setPlayerCount: (count: number) => void;
   setImposterCount: (count: number) => void;
   setCategories: (categories: Category[]) => void;
@@ -97,6 +107,7 @@ interface GameContextType extends GameState {
 
 const initialState: GameState = {
   screen: 'splash',
+  trail: ['hub'],
   playerCount: 4,
   imposterCount: 1,
   categories: ['random'],
@@ -121,7 +132,14 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [state, setState] = useState<GameState>(initialState);
 
   const setScreen = (screen: GameScreen) => {
-    setState(prev => ({ ...prev, screen }));
+    setState(prev => ({ ...prev, screen, trail: nextTrail(prev.trail, screen) }));
+  };
+
+  const goBack = () => {
+    setState(prev => {
+      const trail = prev.trail.length > 1 ? prev.trail.slice(0, -1) : prev.trail;
+      return { ...prev, trail, screen: trail[trail.length - 1] };
+    });
   };
 
   const setPlayerCount = (count: number) => {
@@ -185,7 +203,7 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   const goToPlayerNames = () => {
-    setState(prev => ({ ...prev, screen: 'playerNames' }));
+    setScreen('playerNames');
   };
 
   const startGame = (playerData?: PlayerData[]) => {
@@ -436,6 +454,7 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       value={{
         ...state,
         setScreen,
+        goBack,
         setPlayerCount,
         setImposterCount,
         setCategories,

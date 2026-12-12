@@ -33,14 +33,14 @@ const steps = [
 ];
 
 const HowToPlayScreen: React.FC = () => {
-  const { setScreen } = useGame();
+  const { setScreen, goBack } = useGame();
   const { playSound, vibrate } = useSettings();
   const rootRef = useFitScreen();
 
   const handleBack = () => {
     playSound('click');
     vibrate(30);
-    setScreen('hub');
+    goBack();
   };
 
   const handleStartGame = () => {

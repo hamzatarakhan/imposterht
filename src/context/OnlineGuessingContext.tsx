@@ -1,3 +1,4 @@
+import { confirmLeave } from '@/lib/confirmLeave';
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import * as guessingService from '@/services/guessingRoomService';
 import { getOrCreatePlayerId } from '@/services/roomService';
@@ -36,6 +37,7 @@ interface OnlineGuessingContextType extends OnlineGuessingState {
   changeWords: () => Promise<boolean>;
   replayRoom: (newCategories?: GuessingCategory[]) => Promise<boolean>;
   leaveRoom: () => Promise<void>;
+  backToForm: () => Promise<void>;
   resetOnlineGuessing: () => void;
   clearPendingJoinCode: () => void;
   spectatorWords: { player1_word: string; player2_word: string } | null;
@@ -269,6 +271,14 @@ export const OnlineGuessingProvider: React.FC<{ children: ReactNode }> = ({ chil
     setState({ ...initialState, myPlayerId: state.myPlayerId });
   }, [state.room, state.isHost, state.myPlayerId, isSpectator]);
 
+  /** Back from a room: leaves it, to the form it was opened from. Asks first when that would hurt a room with people in it. */
+  const backToForm = useCallback(async () => {
+    const { isHost, players, room } = state;
+    if (!confirmLeave(isHost, players.length, room?.status)) return;
+    await leaveRoom();
+    setScreen(isHost ? 'guessingCreateRoom' : 'guessingJoinRoom');
+  }, [state, leaveRoom, setScreen]);
+
   const resetOnlineGuessing = useCallback(() => {
     setState(prev => ({ ...initialState, myPlayerId: prev.myPlayerId }));
   }, []);
@@ -280,7 +290,7 @@ export const OnlineGuessingProvider: React.FC<{ children: ReactNode }> = ({ chil
   return (
     <OnlineGuessingContext.Provider value={{
       ...state, setScreen, createRoom, joinRoom, startGame,
-      markWinner, markDraw, nextRound, changeWords, replayRoom, leaveRoom, resetOnlineGuessing, clearPendingJoinCode, spectatorWords,
+      markWinner, markDraw, nextRound, changeWords, replayRoom, leaveRoom, backToForm, resetOnlineGuessing, clearPendingJoinCode, spectatorWords,
     }}>
       {children}
     </OnlineGuessingContext.Provider>
@@ -299,6 +309,7 @@ const defaultState: OnlineGuessingContextType = {
   changeWords: async () => false,
   replayRoom: async () => false,
   leaveRoom: async () => {},
+  backToForm: async () => {},
   resetOnlineGuessing: () => {},
   clearPendingJoinCode: () => {},
   spectatorWords: null,

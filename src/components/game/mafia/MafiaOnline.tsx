@@ -8,9 +8,9 @@ import { useSavedPlayers } from '@/hooks/useSavedPlayers';
 import {
   MafiaAction, MafiaRole, MIN_PLAYERS, NO_SHOT, ROLE_INFO, STEP_INFO, isMafia, mafiaDecision, mafiaReducer, newGame, nightSteps, fitRoles, voteResult,
 } from '@/lib/mafia';
-import { adoptGroupKey, groupKey } from '@/services/roomPushService';
+import { adoptGroupKey, callGroup, groupKey } from '@/services/roomPushService';
 import QRCodeModal from '../QRCodeModal';
-import { CallGroup, NotifyMe } from './RoomAlerts';
+import { NotifyMe } from './RoomAlerts';
 import { DayInfo, EndView, NoShotButton, DEFAULT_LOOK, GroupPicker, RankingView, HistoryView, WinnerButtons, loadGroup, loadMe, recordResult, saveMe, useRanking, OutCard, PlayerGrid, RoleCard, RoleEditor, SheikhAnswer, Shell, NarratorScript, useTap } from './ui';
 import { Lobbyist, NarratorMode, Snapshot, NARRATOR_NAME, narratorMode } from './room';
 
@@ -223,6 +223,21 @@ export const MafiaHost: React.FC<{ code: string; onQuit: () => void }> = ({ code
 
   const mode = narratorMode(snap);
 
+  // Opening the room tells the group by itself, once per room and group (a short wait, so a name being typed is finished).
+  const [tries, setTries] = useState(0);
+  const calling = group.trim();
+  const hostName = myName.trim();
+  const untold = !!calling && !!hostName && connected && !snap.game && snap.called !== calling && tries < 3;
+  useEffect(() => {
+    if (!untold) return;
+    // the server takes one alert a minute per group, so a failed one is tried again after that
+    const t = setTimeout(async () => {
+      const sent = await callGroup(calling, code, hostName).catch(() => null);
+      if (sent === null) setTries((x) => x + 1); else setSnap((sn) => ({ ...sn, called: calling }));
+    }, tries ? 65_000 : 4_000);
+    return () => clearTimeout(t);
+  }, [untold, calling, hostName, code, tries]);
+
   // 🧪 bots act one at a time, a moment apart, like slow humans
   const hasBots = snap.bots.length > 0 && !!snap.game;
   useEffect(() => {
@@ -247,11 +262,12 @@ export const MafiaHost: React.FC<{ code: string; onQuit: () => void }> = ({ code
   // The app stops after the cards; the narrator runs the game out loud.
   if (g) {
     const ph = g.phase;
+    const backToRoom = () => { tap(); if (ph.t === 'end' || window.confirm('بترجعوا كلكم على الغرفة وبتوقف اللعبة. بدك ترجع؟')) restart(); };
     const controls = ph.t === 'end'
       ? <button onClick={() => { tap(50); restart(); }} className="w-full btn-primary-game text-lg">🔄 العب مرة تانية</button>
       : <WinnerButtons onPick={(win) => dispatch({ type: 'finish', win })} />;
     return (
-      <PlayerView snap={snap} myId={snap.auto?.id ?? me.id} connected={connected} onQuit={quit}
+      <PlayerView snap={snap} myId={snap.auto?.id ?? me.id} connected={connected} onQuit={backToRoom}
         act={(kind, idx, win) => { tap(); setSnap((sn) => applyAct(sn, { from: snap.auto?.id ?? me.id, kind, idx, win })); }}
         footer={controls} />
     );
@@ -301,7 +317,6 @@ export const MafiaHost: React.FC<{ code: string; onQuit: () => void }> = ({ code
         </div>
       </div>
       <QRCodeModal isOpen={showQR} onClose={() => setShowQR(false)} url={link} />
-      {group.trim() && <CallGroup group={group.trim()} code={code} host={myName.trim()} link={link} called={snap.called} onCalled={(called) => setSnap((sn) => ({ ...sn, called }))} />}
 
       <div className="card-game space-y-3">
         <h2 className="font-bold">{stands === me.id ? '🎙️ إنت قائد اللعبة' : '🙋 إنت كمان بتلعب'}</h2>
@@ -429,10 +444,10 @@ const PlayerView: React.FC<{
   const myIdx = g ? g.players.findIndex((p) => p.id === myId) : -1;
   const mine = g?.players[myIdx];
   const phaseKey = g ? `${g.night}-${g.phase.t}-${g.phase.t === 'night' ? g.phase.step : ''}` : '';
-  useEffect(() => setChecked(null), [phaseKey]);
+  useEffect(() => { setChecked(null); setPeek(false); }, [phaseKey]);
 
   const wrap = (title: string, body: React.ReactNode, ownFooter?: React.ReactNode) => (
-    <Shell title={title} onBack={onQuit} footer={ownFooter ?? footer}>
+    <Shell title={title} onBack={peek ? () => setPeek(false) : onQuit} footer={ownFooter ?? footer}>
       <Offline connected={connected} />
       {banner}
       {mine && !mine.alive && g?.phase.t !== 'end' && <div className="rounded-xl bg-secondary text-center text-sm font-bold py-2">💀 طلعت من اللعبة، تابع بس ولا تحكي</div>}
