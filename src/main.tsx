@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
+import { followKeyboard } from "./lib/keyboard";
 
 // Register service worker for PWA
 if ('serviceWorker' in navigator) {
@@ -26,8 +27,9 @@ const setAppHeight = () => {
   const screenH = window.innerWidth > window.innerHeight ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
   // Home-screen app: html exactly screen-tall makes iOS give the page the whole screen (WebKit 301108). Exact px, not 100vh:
   // iOS 26's 100vh is taller than the screen and the page scrolled. The ResizeObserver below re-measures once iOS grows the viewport.
-  if (standalone && !framed.matches) { html.style.height = `${screenH}px`; window.scrollTo(0, 0); }
-  html.classList.toggle("ios-short", standalone && screenH - window.innerHeight > 20);
+  const typing = html.classList.contains("kb-open"); // the keyboard, not the screen, changed size
+  if (standalone && !framed.matches && !typing) { html.style.height = `${screenH}px`; window.scrollTo(0, 0); }
+  if (!typing) html.classList.toggle("ios-short", standalone && screenH - window.innerHeight > 20);
   if (framed.matches) root.style.removeProperty("--app-h");
   else root.style.setProperty("--app-h", `${root.clientHeight - parseFloat(getComputedStyle(root).paddingTop)}px`);
 };
@@ -37,5 +39,6 @@ window.addEventListener("resize", setAppHeight);
 // (splash filled only the top part). Re-measure whenever #root itself changes size.
 new ResizeObserver(setAppHeight).observe(root);
 framed.addEventListener("change", setAppHeight);
+if (!framed.matches) followKeyboard(root, setAppHeight);
 
 createRoot(root).render(<div id="app-scroll"><App /></div>);

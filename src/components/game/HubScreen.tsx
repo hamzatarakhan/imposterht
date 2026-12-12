@@ -168,7 +168,7 @@ const HubScreen: React.FC = () => {
     const fit = () => {
       const el = rootRef.current;
       const box = document.getElementById("app-scroll");
-      if (!el || !box) return;
+      if (!el || !box || document.documentElement.classList.contains("kb-open")) return;
       el.style.zoom = "1";
       el.style.minHeight = "0";
       const need = el.scrollHeight;

@@ -246,6 +246,13 @@ body { -webkit-tap-highlight-color: transparent; }
 #app-scroll { height: 100%; overflow-x: hidden; overflow-y: auto; overscroll-behavior: none; -webkit-overflow-scrolling: touch; }
 #root .min-h-screen, #root .min-h-\[100dvh\] { min-height: var(--app-h); }
 #root .h-\[100dvh\] { height: var(--app-h); }
+/* Keyboard up (lib/keyboard.ts): the shell and popups fill only what's visible above it. Bottom bars scroll with the page so they don't eat that space. */
+html.kb-open { --safe-b: 0px; }
+html.kb-open #root, html.kb-open .fixed.inset-0 { top: var(--vv-top); bottom: auto; height: var(--vv-h); }
+html.kb-open .fixed.inset-0 > * { max-height: 100%; }
+html.kb-open [role="dialog"].fixed:not(.inset-0), html.kb-open [role="alertdialog"].fixed { top: calc(var(--vv-top) + var(--vv-h) / 2); max-height: var(--vv-h); overflow-y: auto; }
+html.kb-open .bottom-bar, html.kb-open #root .sticky.bottom-0 { position: static; }
+html.kb-open.ios-short #root::after { display: none; }
 button, a, [role="button"] { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 
 @media (min-width: 768px) and (hover: hover) {
