@@ -3,7 +3,8 @@ import { useCountries } from '@/context/CountriesGameContext';
 import { useSettings } from '@/context/SettingsContext';
 import { useFeedbackTrigger } from '@/context/FeedbackContext';
 import { useSavedPlayers, SavedPlayer } from '@/hooks/useSavedPlayers';
-import { Plus, Minus, X, ArrowLeftRight, LogOut, Share2, Search, Clock, History, ArrowDownAZ, ArrowUpAZ, Users } from 'lucide-react';
+import { Plus, Minus, X, ArrowLeftRight, LogOut, Share2, Search, Clock, History, ArrowDownAZ, ArrowUpAZ, Users, QrCode } from 'lucide-react';
+import QRCodeModal from '../QRCodeModal';
 import GroupManagementModal from '../GroupManagementModal';
 
 type SortKey = 'newest' | 'oldest' | 'az' | 'za';
@@ -25,6 +26,7 @@ const CountriesAdminScreen: React.FC = () => {
   };
 
   const [newPlayerName, setNewPlayerName] = useState('');
+  const [showQR, setShowQR] = useState(false);
   const [newCountryName, setNewCountryName] = useState('');
   const [burnedSearch, setBurnedSearch] = useState('');
   const [swapActive, setSwapActive] = useState<string | null>(null);
@@ -145,11 +147,18 @@ const CountriesAdminScreen: React.FC = () => {
         </div>
 
         {/* Share Button */}
+        <div className="flex gap-2 mb-3">
         <button onClick={handleShare}
-          className="w-full mb-3 py-2.5 px-4 rounded-2xl bg-primary/10 border border-primary/30 text-primary font-bold text-sm flex items-center justify-center gap-2 hover:bg-primary/20 transition-colors">
+          className="flex-1 py-2.5 px-4 rounded-2xl bg-primary/10 border border-primary/30 text-primary font-bold text-sm flex items-center justify-center gap-2 hover:bg-primary/20 transition-colors">
           <Share2 size={16} />
           شارك رابط المتابعة
         </button>
+        <button onClick={() => { playSound('click'); vibrate(30); setShowQR(true); }} aria-label="QR"
+          className="px-4 rounded-2xl bg-primary/10 border border-primary/30 text-primary hover:bg-primary/20 transition-colors">
+          <QrCode size={18} />
+        </button>
+        </div>
+        <QRCodeModal isOpen={showQR} onClose={() => setShowQR(false)} url={shareUrl} />
 
         {/* Tabs */}
         <div className="flex gap-2 mb-4">

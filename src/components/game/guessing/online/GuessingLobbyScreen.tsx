@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useOnlineGuessing } from '@/context/OnlineGuessingContext';
 import { useSettings } from '@/context/SettingsContext';
-import { Copy, Share2, LogOut, ArrowRight, Pencil, Check, X, Eye } from 'lucide-react';
+import { Copy, Share2, LogOut, ArrowRight, Pencil, Check, X, Eye, QrCode } from 'lucide-react';
+import QRCodeModal from '../../QRCodeModal';
 import { toast } from 'sonner';
 import * as guessingService from '@/services/guessingRoomService';
 import { useActiveSpeakers } from '@/context/ActiveSpeakersContext';
@@ -16,6 +17,7 @@ const GuessingLobbyScreen: React.FC = () => {
 
   const [editingPlayer, setEditingPlayer] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
+  const [showQR, setShowQR] = useState(false);
 
   if (!room) return null;
 
@@ -94,7 +96,11 @@ const GuessingLobbyScreen: React.FC = () => {
             <button onClick={handleCopy} className="p-2 rounded-xl bg-secondary/50 hover:bg-secondary transition-colors">
               <Copy size={20} />
             </button>
+            <button onClick={() => { playSound('click'); vibrate(30); setShowQR(true); }} aria-label="QR" className="p-2 rounded-xl bg-secondary/50 hover:bg-secondary transition-colors">
+              <QrCode size={20} />
+            </button>
           </div>
+          <QRCodeModal isOpen={showQR} onClose={() => setShowQR(false)} url={shareUrl} />
           <button onClick={handleShare}
             className="w-full py-3 px-4 rounded-xl bg-accent/20 text-accent font-bold flex items-center justify-center gap-2 hover:bg-accent/30 transition-colors">
             <Share2 size={18} /> مشاركة الرابط

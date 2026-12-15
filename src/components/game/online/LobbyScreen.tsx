@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useOnlineGame } from '@/context/OnlineGameContext';
 import { useSettings } from '@/context/SettingsContext';
-import { ArrowRight, Copy, Check, Users, Crown, Loader2, Share2, Pencil, X } from 'lucide-react';
+import { ArrowRight, Copy, Check, Users, Crown, Loader2, Share2, Pencil, X, QrCode } from 'lucide-react';
+import QRCodeModal from '../QRCodeModal';
 import { toast } from 'sonner';
 import * as roomService from '@/services/roomService';
 import OnlineRestartButton from './OnlineRestartButton';
@@ -16,6 +17,7 @@ const LobbyScreen: React.FC = () => {
   const { awayPlayers } = usePresence();
   
   const [copied, setCopied] = useState(false);
+  const [showQR, setShowQR] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
   const [editingPlayer, setEditingPlayer] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
@@ -165,9 +167,15 @@ const LobbyScreen: React.FC = () => {
                 >
                   <Share2 size={20} />
                 </button>
+                <button onClick={() => { playSound('click'); vibrate(30); setShowQR(true); }} aria-label="QR"
+                  className="p-2 rounded-xl bg-secondary hover:bg-secondary/80 transition-colors"
+                >
+                  <QrCode size={20} />
+                </button>
               </div>
             </div>
           </div>
+          {room?.code && <QRCodeModal isOpen={showQR} onClose={() => setShowQR(false)} url={`${window.location.origin}?join=${room.code}`} />}
 
           {/* Players */}
           <div className="card-game">
