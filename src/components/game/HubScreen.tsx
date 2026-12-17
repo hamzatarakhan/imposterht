@@ -209,6 +209,18 @@ const HubScreen: React.FC = () => {
     else setDeviceType("desktop");
   }, []);
 
+  // First visit on a phone: show how to put the app on the home screen, once
+  const [firstVisit, setFirstVisit] = React.useState(false);
+  React.useEffect(() => {
+    if (installed || deviceType === "desktop") return;
+    try {
+      if (localStorage.getItem("install_tip_seen")) return;
+      localStorage.setItem("install_tip_seen", "1");
+    } catch { return; }
+    const t = setTimeout(() => { setFirstVisit(true); setShowInstallSteps(true); }, 1200);
+    return () => clearTimeout(t);
+  }, [deviceType, installed]);
+
   const installSteps: Record<DeviceType, { step: number; icon: string; text: string }[]> = {
     ios: [
       { step: 1, icon: "🧭", text: "افتح الرابط في Safari" },
@@ -411,7 +423,7 @@ const HubScreen: React.FC = () => {
               </div>
             </div>
             <DialogTitle className="text-lg">{getDeviceLabel()}</DialogTitle>
-            <p className="text-sm text-muted-foreground mt-1">اتبع الخطوات التالية</p>
+            <p className="text-sm text-muted-foreground mt-1">{firstVisit ? "أول مرة هون؟ حطّ فعاليات على شاشتك وافتحه بكبسة زي أي تطبيق" : "اتبع الخطوات التالية"}</p>
           </DialogHeader>
           <div className="space-y-3 my-4">
             {installSteps[deviceType].map((item) => (
@@ -426,6 +438,14 @@ const HubScreen: React.FC = () => {
               </div>
             ))}
           </div>
+          {isInstallable && (
+            <button
+              onClick={() => { playSound("click"); vibrate(50); setShowInstallSteps(false); installApp(); }}
+              className="w-full mb-2 py-3 px-4 rounded-xl bg-primary text-primary-foreground font-bold flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
+            >
+              <Download size={20} /> ثبّت التطبيق بكبسة
+            </button>
+          )}
           <button
             onClick={() => setShowInstallSteps(false)}
             className="w-full py-3 px-4 rounded-xl bg-secondary text-foreground font-bold hover:bg-secondary/80 transition-colors"
@@ -610,11 +630,11 @@ const HubScreen: React.FC = () => {
               💬
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-[11px] text-muted-foreground leading-tight mb-0.5 short:hidden">
-                لأي استفسار أو اقتراح أو شرح عن أي لعبة
+              <p className="text-[11px] text-foreground font-bold leading-tight mb-0.5">
+                بدك شرح أي لعبة بالتفصيل؟
               </p>
-              <p className="text-[11px] text-foreground leading-tight">
-                تواصل مع الـ Owner <span className="font-bold" dir="ltr">Hamza Tarakhan</span>
+              <p className="text-[11px] text-muted-foreground leading-tight">
+                تواصل مع <span className="font-bold text-foreground" dir="ltr">Hamza Tarakhan</span>
               </p>
             </div>
             <a
