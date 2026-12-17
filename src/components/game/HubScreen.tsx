@@ -416,7 +416,7 @@ const HubScreen: React.FC = () => {
       {/* Install Steps Dialog */}
       <Dialog open={showInstallSteps} onOpenChange={setShowInstallSteps}>
         <DialogContent className="w-[calc(100vw-2rem)] max-w-sm rounded-2xl p-5">
-          <DialogHeader className="text-center">
+          <DialogHeader className="text-center sm:text-center">
             <div className="flex justify-center mb-2">
               <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center">
                 <Smartphone size={28} className="text-primary-foreground" />
@@ -634,7 +634,7 @@ const HubScreen: React.FC = () => {
                 بدك شرح أي لعبة بالتفصيل؟
               </p>
               <p className="text-[11px] text-muted-foreground leading-tight">
-                تواصل مع <span className="font-bold text-foreground" dir="ltr">Hamza Tarakhan</span>
+                تواصل معي
               </p>
             </div>
             <a
