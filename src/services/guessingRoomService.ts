@@ -1,5 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
-import { getOrCreatePlayerId, getPlayerSecret } from './roomService';
+import { getOrCreatePlayerId, getPlayerSecret, registerPlayer } from './roomService';
 import { getGuessingRandomWord, GuessingCategory } from '@/data/guessingWords';
 
 export interface GuessingRoom {
@@ -36,6 +36,7 @@ export const createGuessingRoom = async (
   settings: { categories: GuessingCategory[]; totalRounds: number; turnTime?: number; voiceChatEnabled?: boolean; presenceEnabled?: boolean }
 ): Promise<{ room: GuessingRoom; player: GuessingPlayer } | null> => {
   const playerId = getOrCreatePlayerId();
+  await registerPlayer(playerId);
 
   const { data: room, error: roomError } = await supabase
     .from('guessing_rooms')
@@ -66,7 +67,7 @@ export const createGuessingRoom = async (
     .single();
 
   if (playerError || !player) {
-    await supabase.rpc('delete_guessing_room', { p_room_id: room.id, p_host_player_id: playerId });
+    await supabase.rpc('delete_guessing_room', { p_room_id: room.id, p_host_player_id: playerId, p_player_secret: getPlayerSecret() });
     return null;
   }
 
@@ -105,6 +106,8 @@ export const joinGuessingRoom = async (
     .eq('room_id', room.id);
 
   if (count !== null && count >= 2) return { error: 'الغرفة ممتلئة (لاعبين فقط)' };
+
+  await registerPlayer(playerId);
 
   const { data: player, error: playerError } = await supabase
     .from('guessing_players')
@@ -145,7 +148,7 @@ export const startGuessingGame = async (roomId: string, categories: GuessingCate
   const w2 = getGuessingRandomWord(categories, [...usedWords, w1]);
 
   const { data, error } = await supabase.rpc('start_guessing_game', {
-    p_room_id: roomId, p_host_player_id: playerId, p_word1: w1, p_word2: w2,
+    p_room_id: roomId, p_host_player_id: playerId, p_word1: w1, p_word2: w2, p_player_secret: getPlayerSecret(),
   });
   if (error) { console.error('Start guessing game failed:', error); return false; }
   return data || false;
@@ -155,7 +158,7 @@ export const startGuessingGame = async (roomId: string, categories: GuessingCate
 export const getMyGuessingWord = async (roomId: string): Promise<string | null> => {
   const playerId = getOrCreatePlayerId();
   const { data, error } = await supabase.rpc('get_guessing_word', {
-    p_room_id: roomId, p_player_id: playerId,
+    p_room_id: roomId, p_player_id: playerId, p_player_secret: getPlayerSecret(),
   });
   if (error) return null;
   return data;
@@ -179,7 +182,7 @@ export const getGuessingRoundWords = async (roomId: string): Promise<{ player1_w
 export const markGuessingWinner = async (roomId: string, winnerPlayerId: string): Promise<boolean> => {
   const playerId = getOrCreatePlayerId();
   const { data, error } = await supabase.rpc('mark_guessing_winner', {
-    p_room_id: roomId, p_host_player_id: playerId, p_winner_player_id: winnerPlayerId,
+    p_room_id: roomId, p_host_player_id: playerId, p_winner_player_id: winnerPlayerId, p_player_secret: getPlayerSecret(),
   });
   if (error) { console.error('Mark winner failed:', error); return false; }
   return data || false;
@@ -192,7 +195,7 @@ export const nextGuessingRound = async (roomId: string, categories: GuessingCate
   const w2 = getGuessingRandomWord(categories, [w1]);
 
   const { data, error } = await supabase.rpc('next_guessing_round', {
-    p_room_id: roomId, p_host_player_id: playerId, p_word1: w1, p_word2: w2,
+    p_room_id: roomId, p_host_player_id: playerId, p_word1: w1, p_word2: w2, p_player_secret: getPlayerSecret(),
   });
   if (error) { console.error('Next round failed:', error); return false; }
   return data || false;
@@ -202,7 +205,7 @@ export const nextGuessingRound = async (roomId: string, categories: GuessingCate
 export const markGuessingDraw = async (roomId: string): Promise<boolean> => {
   const playerId = getOrCreatePlayerId();
   const { data, error } = await supabase.rpc('mark_guessing_draw', {
-    p_room_id: roomId, p_host_player_id: playerId,
+    p_room_id: roomId, p_host_player_id: playerId, p_player_secret: getPlayerSecret(),
   });
   if (error) { console.error('Mark draw failed:', error); return false; }
   return data || false;
@@ -211,7 +214,7 @@ export const markGuessingDraw = async (roomId: string): Promise<boolean> => {
 // Leave room
 export const leaveGuessingRoom = async (roomId: string): Promise<void> => {
   const playerId = getOrCreatePlayerId();
-  await supabase.rpc('leave_guessing_room', { p_room_id: roomId, p_player_id: playerId });
+  await supabase.rpc('leave_guessing_room', { p_room_id: roomId, p_player_id: playerId, p_player_secret: getPlayerSecret() });
 };
 
 // Change words (host only, same round)
@@ -240,6 +243,7 @@ export const replayGuessingRoom = async (roomId: string, categories: GuessingCat
     p_word1: w1,
     p_word2: w2,
     p_categories: newCategories || null,
+    p_player_secret: getPlayerSecret(),
   });
   if (error) { console.error('Replay guessing room failed:', error); return false; }
   return data || false;
@@ -249,7 +253,7 @@ export const replayGuessingRoom = async (roomId: string, categories: GuessingCat
 export const renameGuessingPlayer = async (roomId: string, targetPlayerId: string, newName: string): Promise<boolean> => {
   const playerId = getOrCreatePlayerId();
   const { data, error } = await supabase.rpc('rename_guessing_player', {
-    p_room_id: roomId, p_requester_player_id: playerId, p_target_player_id: targetPlayerId, p_new_name: newName,
+    p_room_id: roomId, p_requester_player_id: playerId, p_target_player_id: targetPlayerId, p_new_name: newName, p_player_secret: getPlayerSecret(),
   });
   if (error) { console.error('Rename guessing player failed:', error); return false; }
   return data || false;
@@ -258,7 +262,7 @@ export const renameGuessingPlayer = async (roomId: string, targetPlayerId: strin
 // Delete room (host)
 export const deleteGuessingRoom = async (roomId: string): Promise<void> => {
   const playerId = getOrCreatePlayerId();
-  await supabase.rpc('delete_guessing_room', { p_room_id: roomId, p_host_player_id: playerId });
+  await supabase.rpc('delete_guessing_room', { p_room_id: roomId, p_host_player_id: playerId, p_player_secret: getPlayerSecret() });
 };
 
 // Subscribe to guessing room changes

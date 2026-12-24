@@ -1,4 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -71,14 +74,36 @@ serve(async (req) => {
   }
 
   try {
-    const { roomId, playerName, playerId } = await req.json();
+    const { roomId, playerId, playerSecret } = await req.json();
 
-    if (!roomId || !playerName || !playerId) {
+    if (
+      typeof roomId !== 'string' || !UUID.test(roomId) ||
+      typeof playerId !== 'string' || !UUID.test(playerId) ||
+      typeof playerSecret !== 'string' || playerSecret.length < 32 || playerSecret.length > 128
+    ) {
       return new Response(
-        JSON.stringify({ error: 'Missing roomId, playerName, or playerId' }),
+        JSON.stringify({ error: 'Missing or invalid roomId, playerId, or playerSecret' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
+
+    // Only someone who is in the room right now, and holds that player's private key, gets a voice token.
+    const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+    const { data: verified } = await supabase.rpc('verify_player_secret', { p_player_id: playerId, p_secret: playerSecret });
+    const [imposter, guessing] = verified
+      ? await Promise.all([
+          supabase.from('room_players').select('name').eq('room_id', roomId).eq('player_id', playerId).maybeSingle(),
+          supabase.from('guessing_players').select('name').eq('room_id', roomId).eq('player_id', playerId).maybeSingle(),
+        ])
+      : [{ data: null }, { data: null }];
+    const member = imposter.data ?? guessing.data;
+    if (!member) {
+      return new Response(
+        JSON.stringify({ error: 'Not a player in this room' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    const playerName = String(member.name).slice(0, 50);
 
     const apiKey = Deno.env.get('LIVEKIT_API_KEY');
     const apiSecret = Deno.env.get('LIVEKIT_API_SECRET');

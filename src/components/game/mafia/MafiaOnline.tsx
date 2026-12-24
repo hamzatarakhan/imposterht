@@ -6,12 +6,10 @@ import { supabase } from '@/integrations/supabase/client';
 import { AVATAR_OPTIONS } from '@/context/GameContext';
 import { useSavedPlayers } from '@/hooks/useSavedPlayers';
 import {
-  MafiaAction, MafiaRole, MIN_PLAYERS, NO_SHOT, ROLE_INFO, STEP_INFO, isMafia, mafiaDecision, mafiaReducer, newGame, nightSteps, fitRoles, voteResult,
+  MafiaAction, MafiaRole, MIN_PLAYERS, NO_SHOT, addResult, ROLE_INFO, STEP_INFO, isMafia, mafiaDecision, mafiaReducer, newGame, nightSteps, fitRoles, voteResult,
 } from '@/lib/mafia';
-import { adoptGroupKey, callGroup, groupKey } from '@/services/roomPushService';
 import QRCodeModal from '../QRCodeModal';
-import { NotifyMe } from './RoomAlerts';
-import { DayInfo, EndView, NoShotButton, DEFAULT_LOOK, GroupPicker, RankingView, HistoryView, WinnerButtons, loadGroup, loadMe, recordResult, saveMe, useRanking, OutCard, PlayerGrid, RoleCard, RoleEditor, SheikhAnswer, Shell, NarratorScript, useTap } from './ui';
+import { DayInfo, EndView, NoShotButton, DEFAULT_LOOK, RankingView, WinnerButtons, loadMe, saveMe, OutCard, PlayerGrid, RoleCard, RoleEditor, SheikhAnswer, Shell, NarratorScript, useTap } from './ui';
 import { Lobbyist, NarratorMode, Snapshot, NARRATOR_NAME, narratorMode } from './room';
 
 // ponytail: the room creator's phone holds the whole game and talks to players over a Supabase Realtime channel
@@ -21,7 +19,6 @@ import { Lobbyist, NarratorMode, Snapshot, NARRATOR_NAME, narratorMode } from '.
 interface HostSnap extends Snapshot {
   auto: Lobbyist | null; // the creator plays and the phone narrates
   bots: Lobbyist[]; // 🧪 test players run by the creator's phone
-  called?: string; // the group already told that this room is open
 }
 interface Act { from: string; kind: 'seen' | 'pick' | 'vote' | 'boy' | 'finish'; idx?: number; win?: 'mafia' | 'town' }
 
@@ -181,7 +178,11 @@ export const MafiaHost: React.FC<{ code: string; onQuit: () => void }> = ({ code
   const me = useMemo(() => ({ id: tabId(), name: 'الراوي', avatar: '🎙️', host: true }), []);
   const storeKey = `mafia_host_${code}`;
   const [snap, setSnap] = useState<HostSnap>(() => {
-    try { return { ...emptySnap, ...JSON.parse(localStorage.getItem(storeKey) || '{}') }; } catch { return emptySnap; }
+    try {
+      const saved = JSON.parse(localStorage.getItem(storeKey) || '{}');
+      const { group, groupKey, called, ...session } = saved;
+      return { ...emptySnap, ...session, ranking: group ? {} : session.ranking };
+    } catch { return emptySnap; }
   });
   const [roles, setRoles] = useState<MafiaRole[] | null>(null);
   const [look, setLook] = useState(DEFAULT_LOOK);
@@ -206,37 +207,22 @@ export const MafiaHost: React.FC<{ code: string; onQuit: () => void }> = ({ code
 
   const dispatch = (a: MafiaAction) => setSnap((sn) => withAction(sn, a));
 
-  // a finished game goes into the ranking once; players get it with the room state
-  const [group, setGroup] = useState(loadGroup);
-  const [ranking, setRanking] = useRanking(group.trim());
+  // Rankings belong to this room, without a named group or shared group history.
+  const ranking = snap.ranking;
   useEffect(() => {
-    const g = snap.game;
-    if (!g || g.phase.t !== 'end' || g.ranked) return;
-    setSnap((sn) => ({ ...sn, game: sn.game && { ...sn.game, ranked: true } }));
-    void recordResult(g, group.trim()).then((r) => { setRanking(r); setSnap((sn) => ({ ...sn, ranking: r })); });
-  }, [snap.game]); // eslint-disable-line react-hooks/exhaustive-deps
+    setSnap((sn) => {
+      const g = sn.game;
+      if (!g || g.phase.t !== 'end' || g.ranked) return sn;
+      return { ...sn, game: { ...g, ranked: true }, ranking: addResult(sn.ranking ?? {}, g.players.filter((p) => !p.id?.startsWith('bot-')), g.phase.win) };
+    });
+  }, [snap.game]);
 
   useEffect(() => {
     const host = myName.trim() ? { id: me.id, name: myName.trim(), avatar: myAvatar } : undefined;
-    setSnap((sn) => ({ ...sn, host, ranking, group: group.trim() || undefined, groupKey: group.trim() ? groupKey(group) : undefined }));
-  }, [myName, myAvatar, ranking, group, me.id]);
+    setSnap((sn) => ({ ...sn, host }));
+  }, [myName, myAvatar, me.id]);
 
   const mode = narratorMode(snap);
-
-  // Opening the room tells the group by itself, once per room and group (a short wait, so a name being typed is finished).
-  const [tries, setTries] = useState(0);
-  const calling = group.trim();
-  const hostName = myName.trim();
-  const untold = !!calling && !!hostName && connected && !snap.game && snap.called !== calling && tries < 3;
-  useEffect(() => {
-    if (!untold) return;
-    // the server takes one alert a minute per group, so a failed one is tried again after that
-    const t = setTimeout(async () => {
-      const sent = await callGroup(calling, code, hostName).catch(() => null);
-      if (sent === null) setTries((x) => x + 1); else setSnap((sn) => ({ ...sn, called: calling }));
-    }, tries ? 65_000 : 4_000);
-    return () => clearTimeout(t);
-  }, [untold, calling, hostName, code, tries]);
 
   // 🧪 bots act one at a time, a moment apart, like slow humans
   const hasBots = snap.bots.length > 0 && !!snap.game;
@@ -296,7 +282,7 @@ export const MafiaHost: React.FC<{ code: string; onQuit: () => void }> = ({ code
   const canStart = n >= MIN_PLAYERS && !!hostPlayer && !needNarrator;
   const deal = () => {
     const bots = players.filter((p) => p.id.startsWith('bot-')).length;
-    logEvent('mafia_game', { game: 'mafia', group_name: group, players: players.length - bots, detail: ['أونلاين', stands ? 'قائد اللعبة' : 'راوي لاعب', bots ? `${bots} تجريبي` : ''].filter(Boolean).join(' · ') });
+    logEvent('mafia_game', { game: 'mafia', players: players.length - bots, detail: ['أونلاين', stands ? 'قائد اللعبة' : 'راوي لاعب', bots ? `${bots} تجريبي` : ''].filter(Boolean).join(' · ') });
     tap(50);
     if (hostPlayer) saveMe(hostPlayer.name, hostPlayer.avatar);
     setSnap((sn) => ({ ...sn, auto: hostPlayer, cardsOnly: true, mode, narrator, game: { ...newGame(players.map(({ id, name, avatar }) => ({ id, name, avatar })), roleList), ...look }, seen: [], votes: {}, mafiaPicks: {} }));
@@ -378,10 +364,7 @@ export const MafiaHost: React.FC<{ code: string; onQuit: () => void }> = ({ code
         )}
       </div>
       {n >= MIN_PLAYERS && <RoleEditor n={n} roles={roleList} setRoles={setRoles} look={look} setLook={setLook} />}
-      <GroupPicker group={group} setGroup={setGroup} people={people.filter((p) => !p.id.startsWith('bot-'))} />
-      <RankingView ranking={ranking} group={group.trim()} />
-      <HistoryView group={group.trim()} refresh={ranking} />
-      {group.trim() && <NotifyMe group={group.trim()} groupKey={groupKey(group)} />}
+      <RankingView ranking={ranking} />
     </Shell>
   );
 };
@@ -470,9 +453,8 @@ const PlayerView: React.FC<{
       <p className="text-sm text-muted-foreground mt-1">استنى صاحب الغرفة يوزّع الكروت</p>
       {snap.narrator === myId && <p className="text-sm font-bold text-primary mt-3">{narratorMode(snap) === 'plays' ? '🎭 إنت راوي لاعب: بتاخد كرت زيهم، وبيطلعلك هون شو تحكي' : '🎙️ إنت قائد اللعبة: ما رح تاخد كرت، ورح تشوف أدوار الكل هون'}</p>}
     </div>
-    {snap.group && snap.groupKey && <NotifyMe group={snap.group} groupKey={snap.groupKey} />}
     <RoomPeople snap={snap} myId={myId} />
-    <RankingView ranking={snap.ranking} group={snap.group} />
+    <RankingView ranking={snap.ranking} />
   </>));
   const narrates = snap.narrator === myId;
   const narratorFooter = footer ?? (narrates && g.phase.t !== 'end' ? <WinnerButtons onPick={(win) => act('finish', undefined, win)} /> : undefined);
@@ -558,7 +540,6 @@ export const MafiaPlayerScreen: React.FC<{ code: string; name: string; avatar: s
   const me = useMemo(() => ({ id: tabId(), name, avatar }), [name, avatar]);
   const [snap, setSnap] = useState<Snapshot | null>(null);
   const { connected, send } = useChannel(code, me, { onState: setSnap });
-  useEffect(() => { if (snap?.group && snap.groupKey) adoptGroupKey(snap.group, snap.groupKey); }, [snap?.group, snap?.groupKey]);
   return (
     <PlayerView snap={snap} myId={me.id} connected={connected} onQuit={onQuit} hello={{ name, avatar, code }}
       act={(kind, idx, win) => { tap(); send('act', { from: me.id, kind, idx, win } satisfies Act); }} />

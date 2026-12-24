@@ -46,7 +46,7 @@ const OnlineResultScreen: React.FC = () => {
       }
     };
     fetchGameData();
-  }, [room?.id, room?.status]);
+  }, [room?.id, room?.status, room?.word_guess_status]);
 
   const isWinner = room?.winner === 'players' 
     ? !imposters.some(imp => imp.player_id === currentPlayer?.player_id)

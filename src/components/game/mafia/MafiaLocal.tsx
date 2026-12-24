@@ -1,25 +1,27 @@
 import { logEvent } from '@/services/eventsService';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { AVATAR_OPTIONS } from '@/context/GameContext';
-import { MafiaAction, MafiaRole, MafiaState, MIN_PLAYERS, mafiaReducer, newGame, fitRoles } from '@/lib/mafia';
-import { CardsOnlyView, RankingView, HistoryView, RoleCard, RoleEditor, Shell, DEFAULT_LOOK, GroupPicker, groupMembers, loadGroup, recordResult, useRanking, useTap } from './ui';
+import { MafiaAction, MafiaRole, MafiaState, MIN_PLAYERS, Ranking, addResult, mafiaReducer, newGame, fitRoles } from '@/lib/mafia';
+import { CardsOnlyView, RankingView, RoleCard, RoleEditor, Shell, DEFAULT_LOOK, useTap } from './ui';
 
 /** One phone, held by the narrator; cards are revealed by passing the phone around. */
 const MafiaLocal: React.FC<{ onQuit: () => void }> = ({ onQuit }) => {
   const tap = useTap();
-  const [names, setNames] = useState(() => groupMembers(loadGroup()).map((p) => ({ name: p.name, avatar: p.avatar })));
+  const [names, setNames] = useState<{ name: string; avatar: string }[]>([]);
   const [newName, setNewName] = useState('');
   const [roles, setRoles] = useState<MafiaRole[] | null>(null);
   const [game, setGame] = useState<MafiaState | null>(null);
   const [look, setLook] = useState(DEFAULT_LOOK);
   const [reveal, setReveal] = useState<{ i: number; shown: boolean } | null>(null);
-  const [group, setGroup] = useState(loadGroup);
-  const [ranking, setRanking] = useRanking(group.trim());
+  const [ranking, setRanking] = useState<Ranking>({});
+  const recorded = useRef<MafiaState | null>(null);
   useEffect(() => {
-    if (!game || game.phase.t !== 'end' || game.ranked) return;
+    if (!game || game.phase.t !== 'end' || game.ranked || recorded.current === game) return;
+    recorded.current = game;
+    const win = game.phase.win;
     setGame((g) => g && { ...g, ranked: true });
-    void recordResult(game, group.trim()).then(setRanking);
+    setRanking((r) => addResult(r, game.players, win));
   }, [game]); // eslint-disable-line react-hooks/exhaustive-deps
   const dispatch = (a: MafiaAction) => setGame((g) => g && mafiaReducer(g, a));
 
@@ -27,7 +29,7 @@ const MafiaLocal: React.FC<{ onQuit: () => void }> = ({ onQuit }) => {
   const roleList = fitRoles(roles, n);
 
   const start = () => {
-    logEvent('mafia_game', { game: 'mafia', group_name: group, players: names.length, detail: 'جوال واحد' });
+    logEvent('mafia_game', { game: 'mafia', players: names.length, detail: 'جوال واحد' });
     tap(50);
     setGame({ ...newGame(names, roleList), ...look });
     setReveal({ i: 0, shown: false });
@@ -91,9 +93,7 @@ const MafiaLocal: React.FC<{ onQuit: () => void }> = ({ onQuit }) => {
         </div>
       </div>
       {n >= MIN_PLAYERS && <RoleEditor n={n} roles={roleList} setRoles={setRoles} look={look} setLook={setLook} />}
-      <GroupPicker group={group} setGroup={setGroup} people={names} onMembers={(m) => setNames(m.map((p) => ({ name: p.name, avatar: p.avatar })))} />
-      <RankingView ranking={ranking} group={group.trim()} />
-      <HistoryView group={group.trim()} refresh={ranking} />
+      <RankingView ranking={ranking} />
     </Shell>
   );
 };

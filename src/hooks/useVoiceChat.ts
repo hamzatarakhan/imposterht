@@ -5,6 +5,7 @@ import {
   Track,
 } from 'livekit-client';
 import { supabase } from '@/integrations/supabase/client';
+import { getPlayerSecret } from '@/services/roomService';
 
 interface UseVoiceChatOptions {
   roomId: string | undefined;
@@ -48,7 +49,7 @@ export const useVoiceChat = ({ roomId, playerName, playerId, enabled = false }: 
 
     try {
       const { data, error } = await supabase.functions.invoke('livekit-token', {
-        body: { roomId, playerName, playerId },
+        body: { roomId, playerName, playerId, playerSecret: getPlayerSecret() },
       });
 
       if (error || !data?.token || !data?.url) {

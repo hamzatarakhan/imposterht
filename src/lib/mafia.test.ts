@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  suggestRoles, fitRoles, resolveNight, winner, ROLE_INFO, MafiaPlayer, MafiaRole, MafiaState, mafiaReducer, MafiaAction, mafiaDecision, voteResult, buildRoles, newGame, nightSteps, NO_SHOT, addResult, rankOrder,
+  suggestRoles, fitRoles, resolveNight, winner, ROLE_INFO, MafiaPlayer, MafiaRole, MafiaState, mafiaReducer, MafiaAction, mafiaDecision, voteResult, buildRoles, newGame, nightSteps, NO_SHOT, addResult, rankOrder, shuffle,
 } from './mafia';
 
 const mafiaCount = (roles: MafiaRole[]) => roles.filter((r) => ROLE_INFO[r].team === 'mafia').length;
@@ -12,6 +12,48 @@ const game = (roles: MafiaRole[]): MafiaState => ({
 const run = (s: MafiaState, ...acts: MafiaAction[]) => acts.reduce(mafiaReducer, s);
 
 describe('mafia', () => {
+  it('gives every player every role equally across all shuffle choices', () => {
+    const roles: MafiaRole[] = ['godfather', 'sheikh', 'girl', 'boy', 'citizen'];
+    const people = roles.map((_, i) => ({ id: `p${i}`, name: `p${i}`, avatar: '' }));
+    const outcomes = new Set<string>();
+    const counts = people.map(() => new Map<MafiaRole, number>());
+    // Enumerate every equally likely Fisher–Yates choice: 5 × 4 × 3 × 2.
+    for (let a = 0; a < 5; a++) for (let b = 0; b < 4; b++)
+      for (let c = 0; c < 3; c++) for (let d = 0; d < 2; d++) {
+        const draws = [(a + 0.5) / 5, (b + 0.5) / 4, (c + 0.5) / 3, (d + 0.5) / 2];
+        const g = newGame(people, roles, () => draws.shift()!);
+        outcomes.add(g.players.map((p) => p.role).join(','));
+        g.players.forEach((p, i) => counts[i].set(p.role, (counts[i].get(p.role) ?? 0) + 1));
+        expect(g.players.map((p) => p.id)).toEqual(people.map((p) => p.id));
+      }
+    expect(outcomes.size).toBe(120);
+    counts.forEach((count) => roles.forEach((role) => expect(count.get(role)).toBe(24)));
+  });
+
+  it('deals again from fresh random draws without changing the selected deck', () => {
+    const roles = suggestRoles(5);
+    const original = [...roles];
+    const people = roles.map((_, i) => ({ name: `p${i}`, avatar: '' }));
+    const draws = [...Array(4).fill(0), ...Array(4).fill(0.999)];
+    let calls = 0;
+    const rand = () => { calls++; return draws.shift()!; };
+    const first = newGame(people, roles, rand);
+    const second = newGame(people, roles, rand);
+    expect(calls).toBe(8);
+    expect(second.players.map((p) => p.role)).not.toEqual(first.players.map((p) => p.role));
+    expect(roles).toEqual(original);
+    expect(second.players.map((p) => p.role).sort()).toEqual([...roles].sort());
+    expect(second.phase).toEqual({ t: 'reveal' });
+    expect(second.players.every((p) => p.alive)).toBe(true);
+  });
+
+  it('allows a repeated deal instead of biasing the next round against previous roles', () => {
+    const roles = suggestRoles(5);
+    expect(shuffle(roles, () => 0.999)).toEqual(roles);
+    const people = roles.map((_, i) => ({ name: `p${i}`, avatar: '' }));
+    expect(newGame(people, roles, () => 0.999).players).toEqual(newGame(people, roles, () => 0.999).players);
+  });
+
   it('scales roles to any player count', () => {
     for (let n = 5; n <= 20; n++) {
       const r = suggestRoles(n);

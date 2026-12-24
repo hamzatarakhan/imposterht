@@ -31,9 +31,11 @@ const OnlineWordGuessScreen: React.FC = () => {
   
   const isTheGuessingImposter = guessingImposter?.player_id === myImposterId;
 
-  // Host generates and stores word options when entering this screen
+  // A non-imposter generates and stores word options when entering this screen (first one wins)
   useEffect(() => {
-    if (!isHost || !room) return;
+    // Imposters must not learn the word here, so a player who is not an imposter prepares the choices.
+    const me = players.find(p => p.player_id === roomService.getOrCreatePlayerId());
+    if (!room || !me || me.is_imposter !== false) return;
     
     // If options already set, skip
     if (room.word_guess_options) return;
@@ -62,7 +64,7 @@ const OnlineWordGuessScreen: React.FC = () => {
     };
     
     generateOptions();
-  }, [isHost, room]);
+  }, [players, room]);
 
   // Load options from room state
   useEffect(() => {

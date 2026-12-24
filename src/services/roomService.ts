@@ -22,6 +22,11 @@ export const getPlayerSecret = (): string => {
   return secret;
 };
 
+// Ties this device's private key to its player ID before the ID becomes visible to others.
+export const registerPlayer = async (playerId: string = getOrCreatePlayerId()): Promise<void> => {
+  await supabase.rpc('register_player_secret', { p_player_id: playerId, p_player_secret: getPlayerSecret() });
+};
+
 // Generate a random 6-character room code
 const generateRoomCode = (): string => {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -48,6 +53,7 @@ export const createRoom = async (
 ): Promise<{ room: Room; player: RoomPlayer } | null> => {
   const playerId = getOrCreatePlayerId();
   const code = generateRoomCode();
+  await registerPlayer(playerId);
 
   // Create room
   const { data: room, error: roomError } = await supabase
@@ -151,6 +157,8 @@ export const joinRoom = async (
     return { error: 'الغرفة ممتلئة' };
   }
 
+  await registerPlayer(playerId);
+
   // Add player to room
   const { data: player, error: playerError } = await supabase
     .from('room_players')
@@ -216,7 +224,8 @@ export const getMySecretWord = async (roomId: string): Promise<string | null> =>
   
   const { data, error } = await supabase.rpc('get_player_word', {
     p_room_id: roomId,
-    p_player_id: playerId
+    p_player_id: playerId,
+    p_player_secret: getPlayerSecret(),
   });
   
   if (error) {
@@ -235,7 +244,8 @@ export const getMyRole = async (roomId: string): Promise<boolean> => {
   
   const { data, error } = await supabase.rpc('get_my_role', {
     p_room_id: roomId,
-    p_player_id: playerId
+    p_player_id: playerId,
+    p_player_secret: getPlayerSecret(),
   });
   
   if (error) {
@@ -259,7 +269,8 @@ export const startGame = async (roomId: string, categories: Category[]): Promise
   const { data, error } = await supabase.rpc('start_game_secure', {
     p_room_id: roomId,
     p_host_player_id: playerId,
-    p_secret_word: secretWord
+    p_secret_word: secretWord,
+    p_player_secret: getPlayerSecret(),
   });
 
   if (error) {
@@ -278,7 +289,8 @@ export const markRoleSeen = async (roomId: string): Promise<void> => {
 
   const { error } = await supabase.rpc('mark_role_seen_secure', {
     p_room_id: roomId,
-    p_player_id: playerId
+    p_player_id: playerId,
+    p_player_secret: getPlayerSecret(),
   });
 
   if (error && import.meta.env.DEV) {
@@ -293,7 +305,9 @@ export const updateCurrentPlayerIndex = async (roomId: string, index: number): P
   const { error } = await supabase.rpc('update_room_secure', {
     p_room_id: roomId,
     p_host_player_id: playerId,
-    p_current_player_index: index
+    p_player_secret: getPlayerSecret(),
+    p_status: null,
+    p_current_player_index: index,
   });
 
   if (error && import.meta.env.DEV) {
@@ -308,7 +322,9 @@ export const startDiscussion = async (roomId: string): Promise<void> => {
   const { error } = await supabase.rpc('update_room_secure', {
     p_room_id: roomId,
     p_host_player_id: playerId,
-    p_status: 'voting'
+    p_player_secret: getPlayerSecret(),
+    p_status: 'voting',
+    p_current_player_index: null,
   });
 
   if (error && import.meta.env.DEV) {
@@ -323,7 +339,8 @@ export const submitVote = async (roomId: string, votedForPlayerId: string): Prom
   const { error } = await supabase.rpc('submit_vote_atomic', {
     p_room_id: roomId,
     p_voter_player_id: playerId,
-    p_voted_for_player_id: votedForPlayerId
+    p_voted_for_player_id: votedForPlayerId,
+    p_player_secret: getPlayerSecret(),
   });
 
   if (error && import.meta.env.DEV) {
@@ -337,7 +354,8 @@ export const calculateWinner = async (roomId: string): Promise<'imposters' | 'pl
   
   const { data, error } = await supabase.rpc('calculate_winner_secure', {
     p_room_id: roomId,
-    p_host_player_id: playerId
+    p_host_player_id: playerId,
+    p_player_secret: getPlayerSecret(),
   });
 
   if (error) {
@@ -353,7 +371,9 @@ export const calculateWinner = async (roomId: string): Promise<'imposters' | 'pl
 // Get secret word after game is finished (safe to show to all)
 export const getFinishedGameWord = async (roomId: string): Promise<string | null> => {
   const { data, error } = await supabase.rpc('get_finished_game_word', {
-    p_room_id: roomId
+    p_room_id: roomId,
+    p_player_id: getOrCreatePlayerId(),
+    p_player_secret: getPlayerSecret(),
   });
   
   if (error) {
@@ -392,7 +412,8 @@ export const restartGame = async (roomId: string, categories: Category[]): Promi
   const { data, error } = await supabase.rpc('restart_game_secure', {
     p_room_id: roomId,
     p_host_player_id: playerId,
-    p_secret_word: secretWord
+    p_secret_word: secretWord,
+    p_player_secret: getPlayerSecret(),
   });
   
   if (error) {
@@ -405,14 +426,15 @@ export const restartGame = async (roomId: string, categories: Category[]): Promi
   return data || false;
 };
 
-// Set word guess options (host only)
+// Set word guess options (any player who is not an imposter; the first one wins)
 export const setWordGuessOptions = async (roomId: string, options: string[]): Promise<boolean> => {
   const playerId = getOrCreatePlayerId();
   
   const { data, error } = await supabase.rpc('set_word_guess_options_secure', {
     p_room_id: roomId,
-    p_host_player_id: playerId,
-    p_options: JSON.stringify(options)
+    p_player_id: playerId,
+    p_options: JSON.stringify(options),
+    p_player_secret: getPlayerSecret(),
   });
 
   if (error && import.meta.env.DEV) {
@@ -429,7 +451,8 @@ export const submitWordGuess = async (roomId: string, guessedWord: string): Prom
   const { data, error } = await supabase.rpc('submit_word_guess', {
     p_room_id: roomId,
     p_player_id: playerId,
-    p_guessed_word: guessedWord
+    p_guessed_word: guessedWord,
+    p_player_secret: getPlayerSecret(),
   });
 
   if (error && import.meta.env.DEV) {
@@ -451,7 +474,8 @@ export const updateTimer = async (
     p_room_id: roomId,
     p_host_player_id: playerId,
     p_timer_started_at: timerStartedAt,
-    p_timer_remaining: timerRemaining
+    p_timer_remaining: timerRemaining,
+    p_player_secret: getPlayerSecret(),
   });
 
   if (error && import.meta.env.DEV) {
@@ -476,6 +500,7 @@ export const renamePlayer = async (
     p_target_player_id: targetPlayerId,
     p_new_name: newName,
     p_new_avatar: newAvatar || null,
+    p_player_secret: getPlayerSecret(),
   });
 
   if (error && import.meta.env.DEV) {
@@ -491,7 +516,8 @@ export const leaveRoom = async (roomId: string): Promise<void> => {
 
   const { error } = await supabase.rpc('leave_room_secure', {
     p_room_id: roomId,
-    p_player_id: playerId
+    p_player_id: playerId,
+    p_player_secret: getPlayerSecret(),
   });
 
   if (error && import.meta.env.DEV) {

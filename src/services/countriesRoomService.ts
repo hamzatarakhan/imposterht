@@ -1,5 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
-import { getPlayerSecret } from './roomService';
+import { getPlayerSecret, registerPlayer } from './roomService';
 
 export interface CountriesRoom {
   id: string;
@@ -28,6 +28,7 @@ export interface CountriesBurned {
 }
 
 export const createCountriesRoom = async (hostId: string): Promise<CountriesRoom | null> => {
+  await registerPlayer(hostId);
   const { data, error } = await supabase
     .from('countries_rooms')
     .insert({ host_id: hostId })
@@ -79,7 +80,7 @@ export const getCountriesBurned = async (roomId: string): Promise<CountriesBurne
 
 export const addPlayer = async (roomId: string, hostId: string, name: string): Promise<string | null> => {
   const { data, error } = await supabase.rpc('add_countries_player', {
-    p_room_id: roomId, p_host_id: hostId, p_name: name,
+    p_room_id: roomId, p_host_id: hostId, p_name: name, p_player_secret: getPlayerSecret(),
   });
   if (error) { console.error('Error adding player:', error); return null; }
   return data as string;
@@ -87,7 +88,7 @@ export const addPlayer = async (roomId: string, hostId: string, name: string): P
 
 export const removePlayer = async (roomId: string, hostId: string, playerId: string): Promise<boolean> => {
   const { data, error } = await supabase.rpc('remove_countries_player', {
-    p_room_id: roomId, p_host_id: hostId, p_player_id: playerId,
+    p_room_id: roomId, p_host_id: hostId, p_player_id: playerId, p_player_secret: getPlayerSecret(),
   });
   if (error) { console.error('Error removing player:', error); return false; }
   return !!data;
@@ -103,7 +104,7 @@ export const updatePlayerLives = async (roomId: string, hostId: string, playerId
 
 export const addBurnedCountry = async (roomId: string, hostId: string, countryName: string): Promise<boolean> => {
   const { data, error } = await supabase.rpc('add_countries_burned', {
-    p_room_id: roomId, p_host_id: hostId, p_country_name: countryName,
+    p_room_id: roomId, p_host_id: hostId, p_country_name: countryName, p_player_secret: getPlayerSecret(),
   });
   if (error) { console.error('Error adding burned country:', error); return false; }
   return !!data;
@@ -111,7 +112,7 @@ export const addBurnedCountry = async (roomId: string, hostId: string, countryNa
 
 export const removeBurnedCountry = async (roomId: string, hostId: string, burnedId: string): Promise<boolean> => {
   const { data, error } = await supabase.rpc('remove_countries_burned', {
-    p_room_id: roomId, p_host_id: hostId, p_burned_id: burnedId,
+    p_room_id: roomId, p_host_id: hostId, p_burned_id: burnedId, p_player_secret: getPlayerSecret(),
   });
   if (error) { console.error('Error removing burned country:', error); return false; }
   return !!data;
@@ -119,7 +120,7 @@ export const removeBurnedCountry = async (roomId: string, hostId: string, burned
 
 export const swapPlayers = async (roomId: string, hostId: string, activePlayerId: string, eliminatedPlayerId: string): Promise<boolean> => {
   const { data, error } = await supabase.rpc('swap_countries_players', {
-    p_room_id: roomId, p_host_id: hostId, p_active_player_id: activePlayerId, p_eliminated_player_id: eliminatedPlayerId,
+    p_room_id: roomId, p_host_id: hostId, p_active_player_id: activePlayerId, p_eliminated_player_id: eliminatedPlayerId, p_player_secret: getPlayerSecret(),
   });
   if (error) { console.error('Error swapping players:', error); return false; }
   return !!data;
@@ -127,7 +128,7 @@ export const swapPlayers = async (roomId: string, hostId: string, activePlayerId
 
 export const deleteCountriesRoom = async (roomId: string, hostId: string): Promise<boolean> => {
   const { data, error } = await supabase.rpc('delete_countries_room', {
-    p_room_id: roomId, p_host_id: hostId,
+    p_room_id: roomId, p_host_id: hostId, p_player_secret: getPlayerSecret(),
   });
   if (error) { console.error('Error deleting room:', error); return false; }
   return !!data;

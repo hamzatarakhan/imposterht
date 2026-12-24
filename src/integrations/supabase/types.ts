@@ -483,6 +483,40 @@ export type Database = {
         }
         Relationships: []
       }
+      room_kicks: {
+        Row: {
+          created_at: string
+          player_id: string
+          room_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          player_id: string
+          room_id: string
+        }
+        Update: {
+          created_at?: string
+          player_id?: string
+          room_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "room_kicks_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "public_rooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "room_kicks_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       room_players: {
         Row: {
           avatar: string
@@ -856,18 +890,50 @@ export type Database = {
       }
     }
     Functions: {
-      add_countries_burned: {
-        Args: { p_country_name: string; p_host_id: string; p_room_id: string }
-        Returns: boolean
-      }
-      add_countries_player: {
-        Args: { p_host_id: string; p_name: string; p_room_id: string }
-        Returns: string
-      }
+      add_countries_burned:
+        | {
+            Args: {
+              p_country_name: string
+              p_host_id: string
+              p_room_id: string
+            }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              p_country_name: string
+              p_host_id: string
+              p_player_secret: string
+              p_room_id: string
+            }
+            Returns: boolean
+          }
+      add_countries_player:
+        | {
+            Args: { p_host_id: string; p_name: string; p_room_id: string }
+            Returns: string
+          }
+        | {
+            Args: {
+              p_host_id: string
+              p_name: string
+              p_player_secret: string
+              p_room_id: string
+            }
+            Returns: string
+          }
       calculate_winner_secure:
         | { Args: { p_room_id: string }; Returns: string }
         | {
             Args: { p_host_player_id: string; p_room_id: string }
+            Returns: string
+          }
+        | {
+            Args: {
+              p_host_player_id: string
+              p_player_secret: string
+              p_room_id: string
+            }
             Returns: string
           }
       change_guessing_words:
@@ -907,18 +973,33 @@ export type Database = {
         Returns: number
       }
       count_room_players: { Args: { p_room_id: string }; Returns: number }
-      delete_countries_room: {
-        Args: { p_host_id: string; p_room_id: string }
-        Returns: boolean
-      }
+      delete_countries_room:
+        | { Args: { p_host_id: string; p_room_id: string }; Returns: boolean }
+        | {
+            Args: {
+              p_host_id: string
+              p_player_secret: string
+              p_room_id: string
+            }
+            Returns: boolean
+          }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
       }
-      delete_guessing_room: {
-        Args: { p_host_player_id: string; p_room_id: string }
-        Returns: boolean
-      }
+      delete_guessing_room:
+        | {
+            Args: { p_host_player_id: string; p_room_id: string }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              p_host_player_id: string
+              p_player_secret: string
+              p_room_id: string
+            }
+            Returns: boolean
+          }
       delete_room_secure:
         | {
             Args: { p_host_player_id: string; p_room_id: string }
@@ -937,7 +1018,16 @@ export type Database = {
         Returns: number
       }
       generate_room_code: { Args: Record<PropertyKey, never>; Returns: string }
-      get_finished_game_word: { Args: { p_room_id: string }; Returns: string }
+      get_finished_game_word:
+        | { Args: { p_room_id: string }; Returns: string }
+        | {
+            Args: {
+              p_player_id: string
+              p_player_secret: string
+              p_room_id: string
+            }
+            Returns: string
+          }
       get_guessing_round_words: {
         Args: { p_room_id: string }
         Returns: {
@@ -952,10 +1042,16 @@ export type Database = {
           player2_word: string
         }[]
       }
-      get_guessing_word: {
-        Args: { p_player_id: string; p_room_id: string }
-        Returns: string
-      }
+      get_guessing_word:
+        | { Args: { p_player_id: string; p_room_id: string }; Returns: string }
+        | {
+            Args: {
+              p_player_id: string
+              p_player_secret: string
+              p_room_id: string
+            }
+            Returns: string
+          }
       get_imposters_after_finish: {
         Args: { p_room_id: string }
         Returns: {
@@ -964,13 +1060,45 @@ export type Database = {
           player_id: string
         }[]
       }
-      get_my_role: {
+      get_my_role:
+        | { Args: { p_player_id: string; p_room_id: string }; Returns: boolean }
+        | {
+            Args: {
+              p_player_id: string
+              p_player_secret: string
+              p_room_id: string
+            }
+            Returns: boolean
+          }
+      get_player_word:
+        | { Args: { p_player_id: string; p_room_id: string }; Returns: string }
+        | {
+            Args: {
+              p_player_id: string
+              p_player_secret: string
+              p_room_id: string
+            }
+            Returns: string
+          }
+      is_kicked_from_room: {
         Args: { p_player_id: string; p_room_id: string }
         Returns: boolean
       }
-      get_player_word: {
-        Args: { p_player_id: string; p_room_id: string }
-        Returns: string
+      is_verified_countries_host: {
+        Args: { p_player_id: string; p_room_id: string; p_secret: string }
+        Returns: boolean
+      }
+      is_verified_guessing_host: {
+        Args: { p_player_id: string; p_room_id: string; p_secret: string }
+        Returns: boolean
+      }
+      is_verified_room_host: {
+        Args: { p_player_id: string; p_room_id: string; p_secret: string }
+        Returns: boolean
+      }
+      is_verified_room_member: {
+        Args: { p_player_id: string; p_room_id: string; p_secret: string }
+        Returns: boolean
       }
       kick_player_secure:
         | {
@@ -990,30 +1118,67 @@ export type Database = {
             }
             Returns: boolean
           }
-      leave_guessing_room: {
-        Args: { p_player_id: string; p_room_id: string }
-        Returns: boolean
-      }
-      leave_room_secure: {
-        Args: { p_player_id: string; p_room_id: string }
-        Returns: boolean
-      }
-      mark_guessing_draw: {
-        Args: { p_host_player_id: string; p_room_id: string }
-        Returns: boolean
-      }
-      mark_guessing_winner: {
-        Args: {
-          p_host_player_id: string
-          p_room_id: string
-          p_winner_player_id: string
-        }
-        Returns: boolean
-      }
-      mark_role_seen_secure: {
-        Args: { p_player_id: string; p_room_id: string }
-        Returns: boolean
-      }
+      leave_guessing_room:
+        | { Args: { p_player_id: string; p_room_id: string }; Returns: boolean }
+        | {
+            Args: {
+              p_player_id: string
+              p_player_secret: string
+              p_room_id: string
+            }
+            Returns: boolean
+          }
+      leave_room_secure:
+        | { Args: { p_player_id: string; p_room_id: string }; Returns: boolean }
+        | {
+            Args: {
+              p_player_id: string
+              p_player_secret: string
+              p_room_id: string
+            }
+            Returns: boolean
+          }
+      mark_guessing_draw:
+        | {
+            Args: { p_host_player_id: string; p_room_id: string }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              p_host_player_id: string
+              p_player_secret: string
+              p_room_id: string
+            }
+            Returns: boolean
+          }
+      mark_guessing_winner:
+        | {
+            Args: {
+              p_host_player_id: string
+              p_room_id: string
+              p_winner_player_id: string
+            }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              p_host_player_id: string
+              p_player_secret: string
+              p_room_id: string
+              p_winner_player_id: string
+            }
+            Returns: boolean
+          }
+      mark_role_seen_secure:
+        | { Args: { p_player_id: string; p_room_id: string }; Returns: boolean }
+        | {
+            Args: {
+              p_player_id: string
+              p_player_secret: string
+              p_room_id: string
+            }
+            Returns: boolean
+          }
       move_to_dlq: {
         Args: {
           dlq_name: string
@@ -1023,15 +1188,26 @@ export type Database = {
         }
         Returns: number
       }
-      next_guessing_round: {
-        Args: {
-          p_host_player_id: string
-          p_room_id: string
-          p_word1: string
-          p_word2: string
-        }
-        Returns: boolean
-      }
+      next_guessing_round:
+        | {
+            Args: {
+              p_host_player_id: string
+              p_room_id: string
+              p_word1: string
+              p_word2: string
+            }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              p_host_player_id: string
+              p_player_secret: string
+              p_room_id: string
+              p_word1: string
+              p_word2: string
+            }
+            Returns: boolean
+          }
       read_email_batch: {
         Args: { batch_size: number; queue_name: string; vt: number }
         Returns: {
@@ -1040,93 +1216,232 @@ export type Database = {
           read_ct: number
         }[]
       }
-      remove_countries_burned: {
-        Args: { p_burned_id: string; p_host_id: string; p_room_id: string }
+      register_player_secret: {
+        Args: { p_player_id: string; p_player_secret: string }
         Returns: boolean
       }
-      remove_countries_player: {
-        Args: { p_host_id: string; p_player_id: string; p_room_id: string }
-        Returns: boolean
-      }
-      rename_guessing_player: {
-        Args: {
-          p_new_name: string
-          p_requester_player_id: string
-          p_room_id: string
-          p_target_player_id: string
-        }
-        Returns: boolean
-      }
-      rename_player_secure: {
-        Args: {
-          p_new_avatar?: string
-          p_new_name: string
-          p_requester_player_id: string
-          p_room_id: string
-          p_target_player_id: string
-        }
-        Returns: boolean
-      }
-      replay_guessing_room: {
-        Args: {
-          p_categories?: string
-          p_host_player_id: string
-          p_room_id: string
-          p_word1: string
-          p_word2: string
-        }
-        Returns: boolean
-      }
-      restart_game_secure: {
-        Args: {
-          p_host_player_id: string
-          p_room_id: string
-          p_secret_word: string
-        }
-        Returns: boolean
-      }
-      set_word_guess_options_secure: {
-        Args: { p_host_player_id: string; p_options: string; p_room_id: string }
-        Returns: boolean
-      }
-      start_game_secure: {
-        Args: {
-          p_host_player_id: string
-          p_room_id: string
-          p_secret_word: string
-        }
-        Returns: boolean
-      }
-      start_guessing_game: {
-        Args: {
-          p_host_player_id: string
-          p_room_id: string
-          p_word1: string
-          p_word2: string
-        }
-        Returns: boolean
-      }
-      submit_vote_atomic: {
-        Args: {
-          p_room_id: string
-          p_voted_for_player_id: string
-          p_voter_player_id: string
-        }
-        Returns: boolean
-      }
-      submit_word_guess: {
-        Args: { p_guessed_word: string; p_player_id: string; p_room_id: string }
-        Returns: boolean
-      }
-      swap_countries_players: {
-        Args: {
-          p_active_player_id: string
-          p_eliminated_player_id: string
-          p_host_id: string
-          p_room_id: string
-        }
-        Returns: boolean
-      }
+      remove_countries_burned:
+        | {
+            Args: { p_burned_id: string; p_host_id: string; p_room_id: string }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              p_burned_id: string
+              p_host_id: string
+              p_player_secret: string
+              p_room_id: string
+            }
+            Returns: boolean
+          }
+      remove_countries_player:
+        | {
+            Args: { p_host_id: string; p_player_id: string; p_room_id: string }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              p_host_id: string
+              p_player_id: string
+              p_player_secret: string
+              p_room_id: string
+            }
+            Returns: boolean
+          }
+      rename_guessing_player:
+        | {
+            Args: {
+              p_new_name: string
+              p_requester_player_id: string
+              p_room_id: string
+              p_target_player_id: string
+            }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              p_new_name: string
+              p_player_secret: string
+              p_requester_player_id: string
+              p_room_id: string
+              p_target_player_id: string
+            }
+            Returns: boolean
+          }
+      rename_player_secure:
+        | {
+            Args: {
+              p_new_avatar?: string
+              p_new_name: string
+              p_requester_player_id: string
+              p_room_id: string
+              p_target_player_id: string
+            }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              p_new_avatar: string
+              p_new_name: string
+              p_player_secret: string
+              p_requester_player_id: string
+              p_room_id: string
+              p_target_player_id: string
+            }
+            Returns: boolean
+          }
+      replay_guessing_room:
+        | {
+            Args: {
+              p_categories?: string
+              p_host_player_id: string
+              p_room_id: string
+              p_word1: string
+              p_word2: string
+            }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              p_categories: string
+              p_host_player_id: string
+              p_player_secret: string
+              p_room_id: string
+              p_word1: string
+              p_word2: string
+            }
+            Returns: boolean
+          }
+      restart_game_secure:
+        | {
+            Args: {
+              p_host_player_id: string
+              p_room_id: string
+              p_secret_word: string
+            }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              p_host_player_id: string
+              p_player_secret: string
+              p_room_id: string
+              p_secret_word: string
+            }
+            Returns: boolean
+          }
+      set_word_guess_options_secure:
+        | {
+            Args: {
+              p_host_player_id: string
+              p_options: string
+              p_room_id: string
+            }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              p_options: string
+              p_player_id: string
+              p_player_secret: string
+              p_room_id: string
+            }
+            Returns: boolean
+          }
+      start_game_secure:
+        | {
+            Args: {
+              p_host_player_id: string
+              p_room_id: string
+              p_secret_word: string
+            }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              p_host_player_id: string
+              p_player_secret: string
+              p_room_id: string
+              p_secret_word: string
+            }
+            Returns: boolean
+          }
+      start_guessing_game:
+        | {
+            Args: {
+              p_host_player_id: string
+              p_room_id: string
+              p_word1: string
+              p_word2: string
+            }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              p_host_player_id: string
+              p_player_secret: string
+              p_room_id: string
+              p_word1: string
+              p_word2: string
+            }
+            Returns: boolean
+          }
+      submit_vote_atomic:
+        | {
+            Args: {
+              p_room_id: string
+              p_voted_for_player_id: string
+              p_voter_player_id: string
+            }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              p_player_secret: string
+              p_room_id: string
+              p_voted_for_player_id: string
+              p_voter_player_id: string
+            }
+            Returns: boolean
+          }
+      submit_word_guess:
+        | {
+            Args: {
+              p_guessed_word: string
+              p_player_id: string
+              p_room_id: string
+            }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              p_guessed_word: string
+              p_player_id: string
+              p_player_secret: string
+              p_room_id: string
+            }
+            Returns: boolean
+          }
+      swap_countries_players:
+        | {
+            Args: {
+              p_active_player_id: string
+              p_eliminated_player_id: string
+              p_host_id: string
+              p_room_id: string
+            }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              p_active_player_id: string
+              p_eliminated_player_id: string
+              p_host_id: string
+              p_player_secret: string
+              p_room_id: string
+            }
+            Returns: boolean
+          }
       update_countries_player_lives:
         | {
             Args: {
@@ -1151,25 +1466,47 @@ export type Database = {
         Args: { p_room_id: string; p_winner: string }
         Returns: boolean
       }
-      update_room_secure: {
-        Args: {
-          p_current_player_index?: number
-          p_host_player_id: string
-          p_room_id: string
-          p_status?: string
-          p_winner?: string
-        }
-        Returns: boolean
-      }
-      update_timer_secure: {
-        Args: {
-          p_host_player_id: string
-          p_room_id: string
-          p_timer_remaining?: number
-          p_timer_started_at?: string
-        }
-        Returns: boolean
-      }
+      update_room_secure:
+        | {
+            Args: {
+              p_current_player_index: number
+              p_host_player_id: string
+              p_player_secret: string
+              p_room_id: string
+              p_status: string
+            }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              p_current_player_index?: number
+              p_host_player_id: string
+              p_room_id: string
+              p_status?: string
+              p_winner?: string
+            }
+            Returns: boolean
+          }
+      update_timer_secure:
+        | {
+            Args: {
+              p_host_player_id: string
+              p_room_id: string
+              p_timer_remaining?: number
+              p_timer_started_at?: string
+            }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              p_host_player_id: string
+              p_player_secret: string
+              p_room_id: string
+              p_timer_remaining: number
+              p_timer_started_at: string
+            }
+            Returns: boolean
+          }
       verify_player_secret: {
         Args: { p_player_id: string; p_secret: string }
         Returns: boolean
